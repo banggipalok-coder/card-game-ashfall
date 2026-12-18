@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ASHFALL HAND — every card burns</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #14100d; color: #f3e9d8; font-family: "Segoe UI", Verdana, sans-serif; }
+  #stage { width: 1280px; height: 720px; margin: 0 auto; position: relative; overflow: hidden;
+           background: radial-gradient(1100px 600px at 50% 30%, #2b2018 0%, #1a130e 55%, #100c09 100%); }
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; }
+  .screen.on { display: flex; }
+  button { font-family: inherit; cursor: pointer; }
+  .btn { background: #3a2a1c; color: #ffd9a0; border: 2px solid #a86f35; border-radius: 10px;
+         padding: 12px 26px; font-size: 20px; font-weight: 700; letter-spacing: .5px; }
+  .btn:hover { background: #54391f; }
+  .btn.big { font-size: 26px; padding: 16px 40px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+
+  /* ---------- TITLE ---------- */
+  #title { align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 30px; }
+  #title h1 { font-size: 92px; letter-spacing: 6px; color: #ffb347; text-shadow: 0 0 34px #ff6a00, 0 4px 0 #5c2c00; }
+  #title .tag { font-size: 26px; color: #ffcf99; font-style: italic; }
+  #title .law { max-width: 900px; font-size: 19px; line-height: 1.45; color: #e8d9c0;
+                background: rgba(0,0,0,.35); border: 1px solid #6b4a26; border-radius: 12px; padding: 14px 22px; }
+  #title .law b { color: #ffb347; }
+  #title .modes { display: flex; gap: 18px; margin-top: 6px; }
+  #title .meta { font-size: 16px; color: #c9b48f; }
+  #title .controls { font-size: 15px; color: #a98f68; }
+
+  /* ---------- BATTLE ---------- */
+  #battle { padding: 10px 14px; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .lifebox { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.45);
+             border: 2px solid #6b4a26; border-radius: 12px; padding: 6px 16px; }
+  .lifebox .who { font-size: 15px; color: #c9b48f; letter-spacing: 1px; }
+  .lifebox .life { font-size: 60px; font-weight: 900; line-height: 1; color: #ff5d47; min-width: 100px; text-align: center; }
+  .lifebox.me .life { color: #7ee08a; }
+  .lifebox .shield { font-size: 20px; color: #8fd3ff; font-weight: 700; }
+  .resbox { font-size: 22px; font-weight: 800; color: #ffb347; background: rgba(0,0,0,.45);
+            border: 2px solid #a86f35; border-radius: 12px; padding: 8px 14px; }
+  .resbox small { display: block; font-size: 11px; color: #c9b48f; letter-spacing: 1px; }
+  #relicbar { display: flex; gap: 6px; align-items: center; font-size: 14px; color: #c9b48f; }
+  .relicchip { background: #2e2114; border: 1px solid #a86f35; border-radius: 8px; padding: 4px 9px; color: #ffd9a0; font-size: 14px; }
+  .hand { display: flex; gap: 10px; justify-content: center; }
+  .card { width: 168px; height: 222px; border-radius: 12px; border: 3px solid #555; padding: 8px; overflow: visible;
+          position: relative; color: #fff; display: flex; flex-direction: column; gap: 4px;
+          box-shadow: 0 6px 14px rgba(0,0,0,.55); transition: transform .08s; }
+  .card.playable { cursor: pointer; }
+  .card.playable:hover { transform: translateY(-10px); }
+  .card.unplayable { filter: saturate(.45) brightness(.75); }
+  .card .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card .cost { width: 34px; height: 34px; border-radius: 50%; background: #ff8c1a; color: #201204;
+                font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+                border: 2px solid #ffd9a0; }
+  .card .power { font-size: 34px; font-weight: 900; text-shadow: 0 2px 3px rgba(0,0,0,.7); }
+  .card .nm { font-size: 15px; font-weight: 800; line-height: 1.15; min-height: 34px; }
+  .card .art { height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+               font-size: 28px; background: rgba(0,0,0,.30); }
+  .card .fx { font-size: 13px; line-height: 1.25; flex: 1; }
+  .card .rar { font-size: 10px; letter-spacing: .5px; opacity: .85; white-space: nowrap; overflow: hidden; }
+  .card .tag { position: absolute; bottom: 26px; left: 6px; font-size: 11px; font-weight: 900; letter-spacing: .5px;
+               border-radius: 5px; padding: 2px 6px; color: #140b02; }
+  .card .tag.ash { background: #ff5a00; }
+  .card .tag.fresh { background: #69db7c; }
+  .fusewrap { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+  .pip { width: 13px; height: 13px; border-radius: 3px; background: #ffd23e; border: 1px solid #7a5b00; flex: none; }
+  .pip.spent { background: #2a2a2a; border-color: #555; }
+  .flame { position: absolute; bottom: -12px; right: -14px; pointer-events: none;
+           filter: drop-shadow(0 0 10px #ff7b00); }
+  .card.charred { box-shadow: inset 0 0 0 6px rgba(0,0,0,.55), inset 0 -26px 30px rgba(0,0,0,.75), 0 6px 14px rgba(0,0,0,.55); }
+  .card.burning { box-shadow: inset 0 0 0 6px rgba(0,0,0,.65), inset 0 -40px 44px rgba(60,10,0,.85), 0 0 26px rgba(255,110,0,.75); }
+  .card.frozen { box-shadow: inset 0 0 0 6px rgba(140,210,255,.6), 0 0 18px rgba(140,210,255,.6); }
+  .card .key { position: absolute; top: 10px; left: 46px; font-size: 12px; background: rgba(0,0,0,.55);
+               border-radius: 5px; padding: 1px 6px; }
+  .card.burning { border-color: #ff5a00 !important; }
+  .enemyhand .card { width: 132px; height: 176px; }
+  .enemyhand .card .nm { font-size: 13px; min-height: 30px; }
+  .enemyhand .card .art { height: 36px; font-size: 24px; }
+  .enemyhand .card .fx { font-size: 11.5px; }
+  .enemyhand .card .power { font-size: 26px; }
+  #log { background: rgba(0,0,0,.5); border: 1px solid #6b4a26; border-radius: 10px; padding: 6px 12px;
+         font-size: 15px; line-height: 1.35; min-height: 64px; color: #e8d9c0; }
+  #log b { color: #ffb347; }
+  .spacer { flex: 1; }
+  .regiontag { font-size: 17px; font-weight: 700; color: #ffcf99; }
+
+  /* ---------- COLLECTION ---------- */
+  #collection { padding: 16px 20px; gap: 10px; }
+  #collection h2 { font-size: 34px; color: #ffb347; }
+  .filters { display: flex; gap: 8px; }
+  .filters button { background: #2e2114; color: #ffd9a0; border: 2px solid #6b4a26; border-radius: 8px; padding: 6px 14px; font-size: 16px; font-weight: 700; }
+  .filters button.sel { border-color: #ffb347; background: #54391f; }
+  #grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; overflow: hidden; }
+  .minicard { border-radius: 6px; border: 2px solid #555; padding: 3px 4px; font-size: 9.5px; line-height: 1.15; color: #fff; height: 64px; }
+  .minicard .p { font-size: 15px; font-weight: 900; }
+
+  /* ---------- WIN / LOSS / EVENT ---------- */
+  .overlay { align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 30px; }
+  .overlay h2 { font-size: 76px; letter-spacing: 4px; }
+  #win h2 { color: #7ee08a; text-shadow: 0 0 30px #2f9e44; }
+  #loss h2 { color: #ff5d47; text-shadow: 0 0 30px #c92a1a; }
+  .overlay .sub { font-size: 22px; color: #e8d9c0; max-width: 900px; line-height: 1.4; }
+  .choices { display: flex; gap: 16px; }
+  .choice { width: 300px; background: #2e2114; border: 2px solid #a86f35; border-radius: 14px; padding: 18px; cursor: pointer; }
+  .choice:hover { background: #42301c; }
+  .choice h3 { font-size: 24px; color: #ffd9a0; margin-bottom: 8px; }
+  .choice p { font-size: 16px; color: #e8d9c0; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- TITLE -->
+  <div class="screen" id="title">
+    <h1>ASHFALL HAND</h1>
+    <div class="tag">every card burns — play it before it ashes</div>
+    <div class="law"><b>THE BURN LAW:</b> every card in your hand carries a fuse of 3–5 turns. At the end of your turn
+      every fuse burns one stage — edges blacken, the flame grows. A card that burns out turns to <b>ash</b>:
+      it leaves your hand, gives you <b>+1 Ember</b>, and scorches you for <b>1 damage</b>.
+      Play a card while its fuse is still full for the <b>Fresh bonus (+2 power)</b>. Bosses bend the fuse itself.</div>
+    <div class="modes">
+      <button class="btn big" data-mode="ladder">LADDER</button>
+      <button class="btn big" data-mode="duel">QUICK DUEL</button>
+      <button class="btn big" data-mode="endless">ENDLESS EMBER</button>
+      <button class="btn big" id="btn-collection">COLLECTION</button>
+    </div>
+    <div class="meta" id="title-meta"></div>
+    <div class="controls">Mouse: click a card to play it · End Turn button ends your turn &nbsp;|&nbsp; Keyboard: 1–5 play a card, Enter / Space = End Turn, Esc = title</div>
+  </div>
+
+  <!-- BATTLE -->
+  <div class="screen" id="battle">
+    <div class="row">
+      <div class="lifebox"><span class="who" id="enemy-name">ENEMY</span><span class="life" id="enemy-life">30</span><span class="shield" id="enemy-shield"></span></div>
+      <span class="regiontag" id="region-tag"></span>
+      <div class="spacer"></div>
+      <div class="resbox"><small>ASH PILE</small><span id="ash-count">0</span></div>
+      <div class="resbox"><small>TURN</small><span id="turn-count">1</span></div>
+    </div>
+    <div class="hand enemyhand" id="enemy-hand"></div>
+    <div class="row">
+      <div id="relicbar"></div>
+      <div class="spacer"></div>
+      <div class="resbox"><small>EMBER (energy)</small><span id="ember-count">3</span></div>
+    </div>
+    <div id="log"></div>
+    <div class="hand" id="player-hand"></div>
+    <div class="row">
+      <div class="lifebox me"><span class="who">YOU</span><span class="life" id="player-life">30</span><span class="shield" id="player-shield"></span></div>
+      <span class="regiontag" id="deck-tag"></span>
+      <div class="spacer"></div>
+      <button class="btn" id="btn-endturn">END TURN (Enter)</button>
+    </div>
+  </div>
+
+  <!-- COLLECTION -->
+  <div class="screen" id="collection">
+    <div class="row"><h2 id="collection-title">Collection</h2><div class="spacer"></div><button class="btn" id="btn-col-back">BACK</button></div>
+    <div class="filters" id="filters"></div>
+    <div id="grid"></div>
+  </div>
+
+  <!-- WIN -->
+  <div class="screen overlay" id="win">
+    <h2>VICTORY</h2>
+    <div class="sub" id="win-sub"></div>
+    <div style="font-size:20px;color:#ffd9a0">Choose a relic:</div>
+    <div class="choices" id="win-choices"></div>
+  </div>
+
+  <!-- LOSS -->
+  <div class="screen overlay" id="loss">
+    <h2>ASHES</h2>
+    <div class="sub" id="loss-sub"></div>
+    <div class="choices"><button class="btn big" id="btn-loss-retry">TRY AGAIN</button><button class="btn big" id="btn-loss-title">TITLE</button></div>
+  </div>
+
+  <!-- EVENT -->
+  <div class="screen overlay" id="event">
+    <h2 style="font-size:52px;color:#ffcf99" id="event-title"></h2>
+    <div class="sub" id="event-text"></div>
+    <div class="choices" id="event-choices"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= DATA: 4 factions x 32 cards = 128 unique cards ================= */
+const FACTIONS = [
+  { id:"ember", name:"Ember Court", color:"#8a3b12", edge:"#ff8c1a", glyph:"▲",
+    roots:["Cinder Knight","Pyre Herald","Coal Squire","Flame Duelist","Ash Banner","Spark Archer","Ember Golem","Torch Saint"],
+    epithets:["of First Sparks","of the Slow Burn","of the Last Flame","of the Ashen Crown"] },
+  { id:"verdant", name:"Verdant Ash", color:"#1f5c2e", edge:"#69db7c", glyph:"❀",
+    roots:["Moss Revenant","Seed Warden","Briar Oracle","Rootbound Elk","Fern Pyromancer","Spore Alchemist","Thorn Revenant","Canopy Witch"],
+    epithets:["of Green Embers","of the Smoldering Grove","of Charred Roots","of the Phoenix Bloom"] },
+  { id:"frost", name:"Frost Cinder", color:"#144a6b", edge:"#66d9e8", glyph:"❄",
+    roots:["Rime Lancer","Glacier Husk","Snowblind Monk","Frozen Spark","Icebound Smith","Hail Revenant","Coldfire Adept","Winter Pyre"],
+    epithets:["of Cold Sparks","of the Frozen Fuse","of Blue Embers","of the Eternal Hearth"] },
+  { id:"void", name:"Void Pyre", color:"#3d1a63", edge:"#b197fc", glyph:"◆",
+    roots:["Umbral Cantor","Starless Flame","Grave Lantern","Eclipse Wraith","Null Ember","Void Scribe","Dusk Revenant","Silent Pyre"],
+    epithets:["of Dim Sparks","of the Hollow Burn","of Ashen Stars","of the Final Dark"] },
+];
+const EFFECTS = [
+  { kind:"strike",  label:(p)=>"Deal "+p+" damage." },
+  { kind:"mend",    label:(p)=>"Heal "+p+" life." },
+  { kind:"ward",    label:(p)=>"Gain "+p+" shield." },
+  { kind:"draw",    label:(p)=>"Draw "+Math.max(1,Math.round(p/3))+" cards." },
+  { kind:"stoke",   label:(p)=>"Gain "+Math.max(1,Math.round(p/3))+" Ember." },
+  { kind:"slowfuse",label:(p)=>"All your fuses +1 (max full)." },
+  { kind:"ignite",  label:(p)=>"Enemy fuses -1: their burned cards scorch them." },
+  { kind:"surge",   label:(p)=>"Deal "+p+" damage and draw 1." },
+];
+const RARITY = ["Common","Uncommon","Rare","Epic"];
+const CARDS = [];
+FACTIONS.forEach((f, fi) => {
+  f.roots.forEach((root, ri) => {
+    f.epithets.forEach((epi, tier) => {
+      const eff = EFFECTS[(ri + tier) % EFFECTS.length];
+      const power = 2 + tier * 2 + (ri % 3);
+      const cost = Math.min(6, 1 + tier + (ri % 2));
+      CARDS.push({
+        id: f.id + "-" + ri + "-" + tier,
+        name: root + " " + epi,
+        faction: f.id, factionName: f.name, color: f.color, edge: f.edge, glyph: f.glyph,
+        cost, power, kind: eff.kind, fx: eff.label(power),
+        rarity: RARITY[tier], fuseMax: 3 + ((ri + tier) % 3),
+      });
+    });
+  });
+});
+
+/* ================= DATA: 5 regions, 32 battles, 6 bosses ================= */
+const REGIONS = [
+  { name:"Region 1 — Ashen Fields", faction:"ember", foes:["Coal Scavenger","Spark Ruffian","Cinder Hound","Pyre Cultist","Ember Brute"],
+    boss:{ name:"BOSS: Captain Smolder", life:34, mechanic:"accelerant", blurb:"Every 3rd turn your fuses burn one extra stage." } },
+  { name:"Region 2 — Smoldering Grove", faction:"verdant", foes:["Spore Sprite","Briar Stalker","Moss Revenant","Charroot Brute","Grove Hexer"],
+    boss:{ name:"BOSS: The Charroot Mother", life:40, mechanic:"freeze", blurb:"Freezes one of your cards each turn: its fuse pauses but it cannot be played." } },
+  { name:"Region 3 — Cinder Court", faction:"ember", foes:["Court Duelist","Banner Knight","Pyre Inquisitor","Golem Guard","Flame Herald"],
+    boss:{ name:"BOSS: Cinder Matriarch", life:46, mechanic:"accelerant", blurb:"Every 3rd turn your fuses burn one extra stage." } },
+  { name:"Region 4 — Frozen Hearth", faction:"frost", foes:["Rime Skirmisher","Glacier Husk","Coldfire Adept","Hail Revenant","Winter Smith"],
+    boss:{ name:"BOSS: The Hearthkeeper", life:52, mechanic:"siphon", blurb:"When your card ashes, the Hearthkeeper gains 2 life." } },
+  { name:"Region 5 — Void Pyre", faction:"void", foes:["Umbral Cantor","Grave Lantern","Eclipse Wraith","Null Ember","Dusk Revenant"],
+    boss:{ name:"BOSS: The Silent Pyre", life:58, mechanic:"drain", blurb:"Your Ember pool shrinks by 1 (min 2)." } },
+];
+const BATTLES = [];
+REGIONS.forEach((r, ri) => {
+  r.foes.forEach((foe, fi) => BATTLES.push({ name: foe, region: r.name, faction: r.faction, life: 20 + ri * 6 + fi * 2, boss: false }));
+  BATTLES.push({ name: r.boss.name, region: r.name, faction: r.faction, life: r.boss.life, boss: true, mechanic: r.boss.mechanic, blurb: r.boss.blurb });
+});
+BATTLES.push({ name:"ELITE: The Ash Gauntlet", region:"The Ashen Throne", faction:"void", life:56, boss:false });
+BATTLES.push({ name:"FINAL BOSS: Sovereign of Ashfall", region:"The Ashen Throne", faction:"void", life:70, boss:true, mechanic:"throne", blurb:"All your fuses are capped at 3. Play fast or burn." });
+
+/* ================= DATA: 24 relics + 16 events = 40 ================= */
+const RELICS = [
+  ["Asbestos Gloves","Ash damage to you is halved (rounded down)."],
+  ["Long Wick","All your cards gain +1 fuse."],
+  ["Ember Flask","Start each battle with +1 Ember."],
+  ["Phoenix Feather","Once per battle, survive lethal damage at 1 life."],
+  ["Charcoal Heart","Heal 2 life whenever a card ashes."],
+  ["Fresh Ink","Fresh bonus is +4 power instead of +2."],
+  ["Ash Collector","Every 3rd ash gives +1 extra Ember."],
+  ["Cooling Salve","Your first ash each turn deals no damage."],
+  ["Kindling Charm","Draw 1 extra card on turn 1."],
+  ["Iron Grate","Gain 3 shield at battle start."],
+  ["Smoldering Tome","Slowfuse effects also draw 1."],
+  ["Cinder Crown","Strike effects deal +1 damage."],
+  ["Frost Wick","One random card each turn does not burn."],
+  ["Ember Ledger","Gain +1 Ember every 4th turn."],
+  ["Ashen Aegis","Shield carries 50% between turns."],
+  ["Spark Magnet","Ignite effects also deal 2 damage."],
+  ["Wick Trimmer","Cards costing 1 have +1 fuse."],
+  ["Hearthstone","Heal 1 life at the start of your turn."],
+  ["Pyre Bell","Boss fuse mechanics trigger one turn later."],
+  ["Gilded Tongs","Mend effects heal +2."],
+  ["Smoke Veil","Enemy attacks deal 1 less damage (min 1)."],
+  ["Coal Cart","Your hand limit is 6 instead of 5."],
+  ["Ember Seed","Stoke effects give +1 extra Ember."],
+  ["Ashen Throne Shard","Win a battle with 20+ life: gain a bonus relic choice."],
+].map(([name, text]) => ({ name, text }));
+const EVENTS = [
+  ["A Smoldering Shrine","Warm coals glow in a roadside shrine.",[["Pray","Heal 6 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+6);}],["Take the coals","Gain a relic choice now.",(s)=>{gainRelicChoice(s);}]]],
+  ["The Ash Merchant","A hooded figure sells wicks by the handful.",[["Buy long wicks","All fuses +1 this run.",(s)=>{s.fuseBonus+=1;}],["Walk on","Nothing happens.",()=>{}]]],
+  ["Rain of Sparks","Sparks rain from a burning sky.",[["Shelter","Gain 5 shield next battle.",(s)=>{s.startShield+=5;}],["Run through","Lose 3 life, draw luck: gain a relic choice.",(s)=>{s.life-=3;gainRelicChoice(s);}]]],
+  ["A Frozen Hearth","An old hearth, cold but intact.",[["Relight it","Heal 4 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+4);}],["Search the ash","Find +1 Ember each battle.",(s)=>{s.startEmber+=1;}]]],
+  ["The Wick Maker","She offers to trim or lengthen your fuses.",[["Lengthen","All fuses +1 this run.",(s)=>{s.fuseBonus+=1;}],["Trim","Fresh bonus +1 this run.",(s)=>{s.freshBonus+=1;}]]],
+  ["Ashfall Storm","Grey snow of ash buries the road.",[["Push on","Lose 2 life.",(s)=>{s.life-=2;}],["Wait it out","Heal 3 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+3);}]]],
+  ["A Dying Phoenix","Its last ember pulses weakly.",[["Warm your hands","Heal 8 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+8);}],["Take the ember","Gain a relic choice.",(s)=>{gainRelicChoice(s);}]]],
+  ["The Coal Cart","An abandoned cart, half full.",[["Load up","Hand limit +1 this run.",(s)=>{s.handLimit+=1;}],["Leave it","Nothing happens.",()=>{}]]],
+  ["Whispering Cinders","The cinders murmur of a shortcut.",[["Listen","Skip the next battle.",(s)=>{s.battleIndex+=1;}],["Ignore","Nothing happens.",()=>{}]]],
+  ["A Scorched Library","One shelf survived the fire.",[["Read the tomes","Fresh bonus +1 this run.",(s)=>{s.freshBonus+=1;}],["Take a tome","Gain a relic choice.",(s)=>{gainRelicChoice(s);}]]],
+  ["The Ember Toll","A toll-keeper demands payment in sparks.",[["Pay","Lose 4 life, gain a relic choice.",(s)=>{s.life-=4;gainRelicChoice(s);}],["Refuse","Fight on with 5 shield next battle.",(s)=>{s.startShield+=5;}]]],
+  ["Cool Springs","Steam rises where ash meets water.",[["Bathe","Heal 5 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+5);}],["Fill a flask","Start battles with +1 Ember.",(s)=>{s.startEmber+=1;}]]],
+  ["The Ashen Oracle","She reads your future in falling ash.",[["Ask of strength","Strike +1 this run (via relic).",(s)=>{s.strikeBonus+=1;}],["Ask of life","Max life +5, heal 5.",(s)=>{s.maxLife+=5;s.life+=5;}]]],
+  ["A Burning Bridge","The bridge will hold for one crossing.",[["Sprint","Nothing happens.",()=>{}],["Cross slowly","Lose 2 life, heal 6 after.",(s)=>{s.life=Math.min(s.maxLife,s.life+4);}]]],
+  ["The Last Torchbearer","An old keeper offers his flame.",[["Accept the flame","All fuses +1 this run.",(s)=>{s.fuseBonus+=1;}],["Thank him","Heal 4 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+4);}]]],
+  ["Emberfall Festival","Villagers celebrate the falling sparks.",[["Join in","Heal 6 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+6);}],["Trade stories","Gain a relic choice.",(s)=>{gainRelicChoice(s);}]]],
+].map(([title, text, choices]) => ({ title, text, choices: choices.map(([label, hint, fn]) => ({ label, hint, fn })) }));
+
+/* ================= GAME STATE ================= */
+const $ = (id) => document.getElementById(id);
+const meta = JSON.parse(localStorage.getItem("ashfall-meta") || '{"wins":0,"losses":0,"bestRun":0,"seen":0}');
+function saveMeta(){ localStorage.setItem("ashfall-meta", JSON.stringify(meta)); }
+let S = null;
+function newRun(mode){
+  return { mode, life: 30, maxLife: 30, battleIndex: 0, relics: [], fuseBonus: 0, freshBonus: 2,
+           startEmber: 0, startShield: 0, handLimit: 5, strikeBonus: 0, wins: 0, wave: 0 };
+}
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function hasRelic(name){ return S && S.relics.some(r => r.name === name); }
+function gainRelicChoice(s){ s.pendingRelic = true; }
+
+/* ================= BATTLE ================= */
+let B = null;
+function deckFor(factionId){ return shuffle(CARDS.filter(c => c.faction === factionId).slice()); }
+function drawCard(who){
+  const side = who === "me" ? B.me : B.foe;
+  if (side.deck.length === 0) side.deck = deckFor(side.faction);
+  const c = side.deck.pop();
+  const fuseMax = c.fuseMax + (who === "me" ? S.fuseBonus + (hasRelic("Long Wick") ? 1 : 0) + (hasRelic("Wick Trimmer") && c.cost === 1 ? 1 : 0) : 0);
+  const capped = (who === "me" && B.mechanic === "throne") ? Math.min(3, fuseMax) : fuseMax;
+  side.hand.push({ card: c, fuse: capped, fuseMax: capped, frozen: false });
+}
+function startBattle(battle, playerFaction){
+  B = { battle, mechanic: battle.mechanic || null, turn: 1, over: false, log: [], ashTotal: 0, phoenixUsed: false,
+        me:  { life: S.life, maxLife: S.maxLife, shield: S.startShield + (hasRelic("Iron Grate") ? 3 : 0),
+               ember: 3 + S.startEmber + (hasRelic("Ember Flask") ? 1 : 0), hand: [], deck: deckFor(playerFaction), faction: playerFaction, ashThisTurn: 0 },
+        foe: { life: battle.life, maxLife: battle.life, shield: 0, ember: 3, hand: [], deck: deckFor(battle.faction), faction: battle.faction } };
+  if (B.mechanic === "drain") B.me.ember = Math.max(2, B.me.ember - 1);
+  for (let i = 0; i < S.handLimit; i++) drawCard("me");
+  if (hasRelic("Kindling Charm")) drawCard("me");
+  for (let i = 0; i < 5; i++) drawCard("foe");
+  log("<b>" + battle.name + "</b> appears in " + battle.region + "." + (battle.blurb ? " " + battle.blurb : ""));
+  show("battle"); renderBattle();
+}
+function log(msg){ B.log.unshift(msg); B.log = B.log.slice(0, 3); }
+function damage(side, amount, source){
+  if (side === "me" && hasRelic("Smoke Veil") && source === "attack") amount = Math.max(1, amount - 1);
+  const s = side === "me" ? B.me : B.foe;
+  const blocked = Math.min(s.shield, amount); s.shield -= blocked; s.life -= (amount - blocked);
+  if (side === "me" && s.life <= 0 && hasRelic("Phoenix Feather") && !B.phoenixUsed){ s.life = 1; B.phoenixUsed = true; log("Phoenix Feather flares — you survive at 1 life!"); }
+  checkEnd();
+}
+function checkEnd(){
+  if (!B || B.over) return;
+  if (B.foe.life <= 0){ B.over = true; onWin(); }
+  else if (B.me.life <= 0){ B.over = true; onLoss(); }
+}
+function applyEffect(who, inst){
+  const me = who === "me" ? B.me : B.foe, foe = who === "me" ? B.foe : B.me;
+  const c = inst.card;
+  const fresh = inst.fuse >= inst.fuseMax;
+  let p = c.power + (fresh ? (who === "me" ? S.freshBonus + (hasRelic("Fresh Ink") ? 2 : 0) : 2) : 0);
+  if (who === "me" && c.kind === "strike") p += S.strikeBonus + (hasRelic("Cinder Crown") ? 1 : 0);
+  const whoName = who === "me" ? "You play" : B.battle.name.split(": ").pop() + " plays";
+  log(whoName + " <b>" + c.name + "</b>" + (fresh ? " (Fresh +" + (who === "me" ? S.freshBonus : 2) + ")" : "") + ": " + c.fx);
+  switch (c.kind){
+    case "strike": damage(who === "me" ? "foe" : "me", p, "attack"); break;
+    case "mend": me.life = Math.min(me.maxLife, me.life + p + (who === "me" && hasRelic("Gilded Tongs") ? 2 : 0)); break;
+    case "ward": me.shield += p; break;
+    case "draw": { const n = Math.max(1, Math.round(p / 3)); for (let i = 0; i < n && me.hand.length < 8; i++) drawCard(who); break; }
+    case "stoke": me.ember += Math.max(1, Math.round(p / 3)) + (who === "me" && hasRelic("Ember Seed") ? 1 : 0); break;
+    case "slowfuse": me.hand.forEach(h => h.fuse = Math.min(h.fuseMax, h.fuse + 1)); if (who === "me" && hasRelic("Smoldering Tome")) drawCard(who); break;
+    case "ignite": foe.hand.forEach(h => h.fuse -= 1); burnOut(who === "me" ? "foe" : "me"); if (who === "me" && hasRelic("Spark Magnet")) damage("foe", 2, "attack"); break;
+    case "surge": damage(who === "me" ? "foe" : "me", p, "attack"); if (me.hand.length < 8) drawCard(who); break;
+  }
+}
+function burnOut(who){
+  const s = who === "me" ? B.me : B.foe;
+  const burned = s.hand.filter(h => h.fuse <= 0);
+  s.hand = s.hand.filter(h => h.fuse > 0);
+  burned.forEach(h => {
+    s.ember += 1;
+    if (who === "me"){
+      B.ashTotal += 1; B.me.ashThisTurn += 1;
+      let dmg = 1;
+      if (hasRelic("Cooling Salve") && B.me.ashThisTurn === 1) dmg = 0;
+      if (hasRelic("Asbestos Gloves")) dmg = Math.floor(dmg / 2);
+      if (hasRelic("Ash Collector") && B.ashTotal % 3 === 0) s.ember += 1;
+      if (hasRelic("Charcoal Heart")) s.life = Math.min(s.maxLife, s.life + 2);
+      if (B.mechanic === "siphon") B.foe.life = Math.min(B.foe.maxLife, B.foe.life + 2);
+      log("<b>" + h.card.name + "</b> ashes out: +1 Ember" + (dmg ? ", you take 1 ash damage." : "."));
+      if (dmg) damage("me", dmg, "ash");
+    } else {
+      log("<b>" + h.card.name + "</b> ashes in the enemy hand: they take 1 ash damage.");
+      damage("foe", 1, "ash");
+    }
+  });
+}
+function playCard(idx){
+  if (!B || B.over) return;
+  const inst = B.me.hand[idx];
+  if (!inst || inst.frozen || inst.card.cost > B.me.ember) return;
+  B.me.ember -= inst.card.cost;
+  B.me.hand.splice(idx, 1);
+  applyEffect("me", inst);
+  renderBattle();
+}
+function endTurn(){
+  if (!B || B.over) return;
+  B.me.ashThisTurn = 0;
+  // Burn law: every fuse in my hand burns one stage.
+  let extra = 0;
+  if (B.mechanic === "accelerant" && B.turn % 3 === 0) extra = 1;
+  const frostIdx = hasRelic("Frost Wick") && B.me.hand.length ? Math.floor(Math.random() * B.me.hand.length) : -1;
+  B.me.hand.forEach((h, i) => { if (!h.frozen && i !== frostIdx) h.fuse -= (1 + extra); });
+  if (extra) log("The boss fans the flames: your fuses burn an extra stage!");
+  burnOut("me");
+  if (B.over) { renderBattle(); return; }
+  // Enemy turn: play affordable cards, then their fuses burn too.
+  B.foe.ember = Math.min(8, 3 + Math.floor(B.turn / 2));
+  let guard = 0;
+  while (guard++ < 4){
+    const playable = B.foe.hand.map((h, i) => [h, i]).filter(([h]) => h.card.cost <= B.foe.ember);
+    if (!playable.length) break;
+    playable.sort((a, b) => b[0].card.power - a[0].card.power);
+    const [inst, idx] = playable[0];
+    B.foe.ember -= inst.card.cost; B.foe.hand.splice(idx, 1);
+    applyEffect("foe", inst);
+    if (B.over) { renderBattle(); return; }
+  }
+  B.foe.hand.forEach(h => h.fuse -= 1);
+  burnOut("foe");
+  if (B.over) { renderBattle(); return; }
+  // Boss freeze mechanic + new turn setup.
+  B.me.hand.forEach(h => h.frozen = false);
+  if (B.mechanic === "freeze" && B.me.hand.length){
+    const t = B.me.hand[Math.floor(Math.random() * B.me.hand.length)];
+    t.frozen = true; log("The boss freezes <b>" + t.card.name + "</b>: its fuse pauses, but it cannot be played.");
+  }
+  B.turn += 1;
+  B.me.ember = Math.min(9, 3 + Math.floor(B.turn / 2) + S.startEmber) + (hasRelic("Ember Ledger") && B.turn % 4 === 0 ? 1 : 0);
+  if (hasRelic("Hearthstone")) B.me.life = Math.min(B.me.maxLife, B.me.life + 1);
+  if (hasRelic("Ashen Aegis")) B.me.shield = Math.floor(B.me.shield / 2); else B.me.shield = 0;
+  while (B.me.hand.length < S.handLimit) drawCard("me");
+  while (B.foe.hand.length < 5) drawCard("foe");
+  renderBattle();
+}
+
+/* ================= FLOW ================= */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  if (id === "title") $("title-meta").textContent =
+    CARDS.length + " cards · " + BATTLES.length + " battles · " + BATTLES.filter(b => b.boss).length + " bosses · " +
+    RELICS.length + " relics · " + EVENTS.length + " events · 3 modes — Lifetime: " + meta.wins + " wins, " + meta.losses + " losses, best run " + meta.bestRun + " battles";
+}
+function startMode(mode){
+  S = newRun(mode);
+  if (mode === "ladder") startBattle(BATTLES[0], "ember");
+  else if (mode === "duel"){ const b = BATTLES[Math.floor(Math.random() * BATTLES.length)]; startBattle(b, FACTIONS[Math.floor(Math.random() * 4)].id); }
+  else { S.wave = 1; startBattle(endlessBattle(1), "ember"); }
+}
+function endlessBattle(wave){
+  const f = FACTIONS[wave % 4];
+  return { name: "Wave " + wave + " — " + f.name + " Revenant", region: "Endless Ember", faction: f.id, life: 18 + wave * 5, boss: wave % 5 === 0, mechanic: wave % 5 === 0 ? "accelerant" : null, blurb: wave % 5 === 0 ? "A boss wave: every 3rd turn your fuses burn an extra stage." : "" };
+}
+function onWin(){
+  S.life = Math.max(1, B.me.life); S.wins += 1; meta.wins += 1;
+  meta.bestRun = Math.max(meta.bestRun, S.wins); saveMeta();
+  $("win-sub").textContent = "You defeated " + B.battle.name + " with " + B.me.life + " life left. " +
+    (S.mode === "endless" ? "Wave " + S.wave + " cleared." : "Battles won this run: " + S.wins + ".");
+  const pool = shuffle(RELICS.filter(r => !S.relics.includes(r)).slice()).slice(0, 3);
+  $("win-choices").innerHTML = "";
+  pool.forEach(r => {
+    const d = document.createElement("div"); d.className = "choice";
+    d.innerHTML = "<h3>" + r.name + "</h3><p>" + r.text + "</p>";
+    d.onclick = () => { S.relics.push(r); afterRelic(); };
+    $("win-choices").appendChild(d);
+  });
+  show("win");
+}
+function afterRelic(){
+  if (S.mode === "duel"){ show("title"); return; }
+  if (S.mode === "endless"){ S.wave += 1; S.life = Math.min(S.maxLife, S.life + 4); startBattle(endlessBattle(S.wave), "ember"); return; }
+  S.battleIndex += 1;
+  if (S.battleIndex >= BATTLES.length){ $("win-sub").textContent = "The Sovereign of Ashfall is ash. You completed the Ladder — " + S.wins + " battles won!"; show("win"); return; }
+  if (S.battleIndex % 3 === 2){ showEvent(); return; }
+  startBattle(BATTLES[S.battleIndex], "ember");
+}
+function showEvent(){
+  const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+  $("event-title").textContent = ev.title;
+  $("event-text").textContent = ev.text;
+  $("event-choices").innerHTML = "";
+  ev.choices.forEach(ch => {
+    const d = document.createElement("div"); d.className = "choice";
+    d.innerHTML = "<h3>" + ch.label + "</h3><p>" + ch.hint + "</p>";
+    d.onclick = () => {
+      ch.fn(S);
+      if (S.pendingRelic){ S.pendingRelic = false; const r = RELICS.find(x => !S.relics.includes(x)); if (r) S.relics.push(r); }
+      if (S.life <= 0){ onLoss(); return; }
+      startBattle(BATTLES[Math.min(S.battleIndex, BATTLES.length - 1)], "ember");
+    };
+    $("event-choices").appendChild(d);
+  });
+  show("event");
+}
+function onLoss(){
+  meta.losses += 1; saveMeta();
+  $("loss-sub").textContent = "Your hand burned down against " + (B ? B.battle.name : "the ash") + ". Battles won this run: " + (S ? S.wins : 0) + ". The ash remembers — play faster, play fresher.";
+  show("loss");
+}
+
+/* ================= RENDER ================= */
+function flameSvg(stage, size){
+  const c1 = stage >= 3 ? "#ff5a00" : stage === 2 ? "#ff8c1a" : "#ffb347";
+  return '<svg class="flame" width="' + size + '" height="' + size + '" viewBox="0 0 24 24"><path d="M12 2 C14 7 19 9 19 15 a7 7 0 1 1 -14 0 C5 10 9 7 12 2 Z" fill="' + c1 + '"/><path d="M12 9 C13 12 16 13 16 16 a4 4 0 1 1 -8 0 C8 13 10 11 12 9 Z" fill="#ffe08a"/></svg>';
+}
+function cardHtml(inst, idx, mine){
+  const c = inst.card;
+  const stage = inst.fuseMax - inst.fuse; // 0 fresh .. high = about to ash
+  const cls = ["card"];
+  if (mine) cls.push(inst.frozen || c.cost > B.me.ember ? "unplayable" : "playable");
+  if (inst.fuse <= 1) cls.push("burning"); else if (stage >= 2) cls.push("charred");
+  if (inst.frozen) cls.push("frozen");
+  const flameSize = inst.fuse <= 1 ? 82 : stage >= 2 ? 52 : stage === 1 ? 32 : 0;
+  const tag = inst.fuse <= 1 ? '<span class="tag ash">ASHES NEXT TURN</span>'
+            : (mine && stage === 0 ? '<span class="tag fresh">FRESH +2</span>' : "");
+  let pips = "";
+  for (let i = 0; i < inst.fuseMax; i++) pips += '<span class="pip' + (i < inst.fuse ? "" : " spent") + '"></span>';
+  return '<div class="' + cls.join(" ") + '" style="background:linear-gradient(160deg,' + c.color + ',#17110c);border-color:' + c.edge + '"' +
+    (mine ? ' data-idx="' + idx + '"' : "") + '>' +
+    (flameSize ? flameSvg(inst.fuse <= 1 ? 3 : stage, flameSize) : "") + tag +
+    '<div class="top"><span class="cost">' + c.cost + '</span><span class="power">' + c.power + '</span></div>' +
+    '<div class="nm">' + c.name + '</div>' +
+    '<div class="art" style="color:' + c.edge + '">' + c.glyph + '</div>' +
+    '<div class="fx">' + c.fx + (inst.frozen ? ' <b style="color:#8fd3ff">FROZEN</b>' : "") + '</div>' +
+    '<div class="fusewrap">' + pips + '<span style="font-size:12px">fuse ' + inst.fuse + "/" + inst.fuseMax + '</span></div>' +
+    '<div class="rar">' + c.rarity.toUpperCase() + " · " + c.factionName.toUpperCase() + '</div>' +
+    (mine ? '<span class="key">' + (idx + 1) + '</span>' : "") + '</div>';
+}
+function renderBattle(){
+  $("enemy-name").textContent = B.battle.name.toUpperCase();
+  $("enemy-life").textContent = Math.max(0, B.foe.life);
+  $("enemy-shield").textContent = B.foe.shield ? "🛡 " + B.foe.shield : "";
+  $("player-life").textContent = Math.max(0, B.me.life);
+  $("player-shield").textContent = B.me.shield ? "🛡 " + B.me.shield : "";
+  $("ember-count").textContent = B.me.ember;
+  $("ash-count").textContent = B.ashTotal;
+  $("turn-count").textContent = B.turn;
+  $("region-tag").textContent = B.battle.region + (B.battle.boss ? " — BOSS" : "");
+  $("deck-tag").textContent = "Deck: " + FACTIONS.find(f => f.id === B.me.faction).name + " · Hand " + B.me.hand.length + "/" + S.handLimit;
+  $("relicbar").innerHTML = S.relics.length
+    ? S.relics.map(r => '<span class="relicchip" title="' + r.text + '">' + r.name + "</span>").join("")
+    : '<span>Relics: none yet — win a battle to claim one</span>';
+  $("enemy-hand").innerHTML = B.foe.hand.map((h, i) => cardHtml(h, i, false)).join("");
+  $("player-hand").innerHTML = B.me.hand.map((h, i) => cardHtml(h, i, true)).join("");
+  document.querySelectorAll("#player-hand .card").forEach(el => el.onclick = () => playCard(+el.dataset.idx));
+  $("log").innerHTML = B.log.map(l => "<div>" + l + "</div>").join("");
+  $("btn-endturn").disabled = B.over;
+}
+function renderCollection(filter){
+  $("collection-title").textContent = "Collection — " + CARDS.length + " cards · " + BATTLES.length + " battles · " + RELICS.length + " relics · " + EVENTS.length + " events";
+  $("filters").innerHTML = ['<button data-f="all" class="' + (filter === "all" ? "sel" : "") + '">All ' + CARDS.length + "</button>"]
+    .concat(FACTIONS.map(f => '<button data-f="' + f.id + '" class="' + (filter === f.id ? "sel" : "") + '">' + f.name + " 32</button>")).join("");
+  document.querySelectorAll("#filters button").forEach(b => b.onclick = () => renderCollection(b.dataset.f));
+  const list = filter === "all" ? CARDS : CARDS.filter(c => c.faction === filter);
+  $("grid").style.gridTemplateColumns = "repeat(" + (filter === "all" ? 16 : 8) + ", 1fr)";
+  $("grid").innerHTML = list.map(c =>
+    '<div class="minicard" style="background:linear-gradient(160deg,' + c.color + ',#17110c);border-color:' + c.edge + '">' +
+    '<span class="p">' + c.power + '</span> · cost ' + c.cost + "<br>" + c.name + "<br>" + c.rarity + " · fuse " + c.fuseMax + "</div>").join("");
+}
+
+/* ================= INPUT + SHOT STATES ================= */
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => startMode(b.dataset.mode));
+$("btn-collection").onclick = () => { renderCollection("all"); show("collection"); };
+$("btn-col-back").onclick = () => show("title");
+$("btn-endturn").onclick = endTurn;
+$("btn-loss-retry").onclick = () => startMode(S ? S.mode : "ladder");
+$("btn-loss-title").onclick = () => show("title");
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape"){ show("title"); return; }
+  if (!$("battle").classList.contains("on")) return;
+  if (e.key >= "1" && e.key <= "6") playCard(+e.key - 1);
+  else if (e.key === "Enter" || e.key === " "){ e.preventDefault(); endTurn(); }
+});
+function shotState(kind){
+  S = newRun("ladder");
+  if (kind === "title"){ show("title"); return; }
+  if (kind === "collection"){ renderCollection("all"); show("collection"); return; }
+  // Real mid-battle state vs the Region 3 boss for cover / win / loss frames.
+  S.relics = [RELICS[1], RELICS[5], RELICS[11], RELICS[17]];
+  S.wins = 14; S.battleIndex = 17;
+  startBattle(BATTLES[17], "ember");
+  B.turn = 6; B.ashTotal = 7;
+  B.me.life = 23; B.me.shield = 4; B.me.ember = 6;
+  B.foe.life = 41; B.foe.shield = 3;
+  const pick = (fid, ri, tier) => CARDS.find(c => c.id === fid + "-" + ri + "-" + tier);
+  const mk = (c, fuse) => ({ card: c, fuse, fuseMax: c.fuseMax + 1, frozen: false });
+  B.me.hand = [ mk(pick("ember",0,3), 1), mk(pick("ember",3,2), 2), mk(pick("ember",5,3), 5), mk(pick("ember",1,1), 4), mk(pick("ember",6,2), 3) ];
+  B.me.hand[2].fuse = B.me.hand[2].fuseMax;
+  B.foe.hand = [ mk(pick("ember",2,2), 3), mk(pick("ember",4,3), 4), mk(pick("ember",7,1), 2), mk(pick("ember",1,3), 5), mk(pick("ember",5,0), 3) ];
+  B.log = ["<b>Cinder Knight of the Ashen Crown</b> ashes next turn — play it now or lose it to the ash pile.",
+           "You play <b>Spark Archer of the Last Flame</b> (Fresh +2): Deal 9 damage.",
+           "The boss fans the flames: your fuses burn an extra stage!"];
+  if (kind === "cover"){ renderBattle(); return; }
+  if (kind === "win"){ B.foe.life = 0; B.over = true; onWin(); return; }
+  if (kind === "loss"){ B.me.life = 0; B.over = true; onLoss(); return; }
+}
+const shot = new URLSearchParams(location.search).get("shot");
+if (shot) shotState(shot); else show("title");
+</script>
+</body>
+</html>
