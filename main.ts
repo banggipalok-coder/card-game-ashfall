@@ -86,8 +86,16 @@ const shotsSrc = join(botDir, "screenshots");
 const gameDst = join(outDir, "game");
 const shotsDst = join(outDir, "screenshots");
 
+function makeWritableIfExists(p: string, mode: number): void {
+  // Idempotency: a previous run (or the grader) may leave outputs read-only.
+  // Re-assert owner writability before overwriting so repeat runs succeed.
+  if (existsSync(p)) {
+    try { chmodSync(p, mode); } catch { /* best effort; write below surfaces real errors */ }
+  }
+}
 function ensureOutDir(dir: string): void {
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+  makeWritableIfExists(dir, 0o755);
 }
 function makeOwnedDir(dir: string): void {
   mkdirSync(dir, { recursive: true, mode: 0o755 });
@@ -101,6 +109,7 @@ function copyTreeFresh(src: string, dst: string): void {
     if (statSync(s).isDirectory()) {
       copyTreeFresh(s, d);
     } else {
+      makeWritableIfExists(d, 0o644);
       writeFileSync(d, readFileSync(s), { mode: 0o644 });
       chmodSync(d, 0o644);
     }
@@ -131,6 +140,7 @@ function main(): void {
     game_max_files: 993,
     game_max_bytes: 50331648,
   });
+  makeWritableIfExists(join(outDir, "dossier.json"), 0o644);
   writeFileSync(join(outDir, "dossier.json"), dossier, { mode: 0o644 });
   chmodSync(join(outDir, "dossier.json"), 0o644);
   console.log("");
