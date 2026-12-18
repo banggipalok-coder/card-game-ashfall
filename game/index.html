@@ -2,127 +2,131 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ASHFALL HAND — every card burns</title>
+<title>HIGHWATER HAND — every card you play raises the tide</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: #14100d; color: #f3e9d8; font-family: "Segoe UI", Verdana, sans-serif; }
+  html, body { background: #04222f; color: #e6f7ff; font-family: "Segoe UI", Verdana, sans-serif; }
   #stage { width: 1280px; height: 720px; margin: 0 auto; position: relative; overflow: hidden;
-           background: radial-gradient(1100px 600px at 50% 30%, #2b2018 0%, #1a130e 55%, #100c09 100%); }
-  .screen { position: absolute; inset: 0; display: none; flex-direction: column; }
+           background: radial-gradient(1150px 620px at 50% 26%, #0d5a73 0%, #07405a 52%, #042635 100%); }
+  #stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; pointer-events: none;
+           background: repeating-linear-gradient(178deg, rgba(125,211,252,.10) 0 3px, transparent 3px 14px); }
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; z-index: 1; }
   .screen.on { display: flex; }
   button { font-family: inherit; cursor: pointer; }
-  .btn { background: #3a2a1c; color: #ffd9a0; border: 2px solid #a86f35; border-radius: 10px;
+  .btn { background: #0b556e; color: #e0fbff; border: 2px solid #2dd4bf; border-radius: 10px;
          padding: 12px 26px; font-size: 20px; font-weight: 700; letter-spacing: .5px; }
-  .btn:hover { background: #54391f; }
-  .btn.big { font-size: 26px; padding: 16px 40px; }
+  .btn:hover { background: #0e6e8c; }
+  .btn.big { font-size: 26px; padding: 16px 38px; }
   .btn:disabled { opacity: .45; cursor: default; }
 
   /* ---------- TITLE ---------- */
   #title { align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 30px; }
-  #title h1 { font-size: 92px; letter-spacing: 6px; color: #ffb347; text-shadow: 0 0 34px #ff6a00, 0 4px 0 #5c2c00; }
-  #title .tag { font-size: 26px; color: #ffcf99; font-style: italic; }
-  #title .law { max-width: 900px; font-size: 19px; line-height: 1.45; color: #e8d9c0;
-                background: rgba(0,0,0,.35); border: 1px solid #6b4a26; border-radius: 12px; padding: 14px 22px; }
-  #title .law b { color: #ffb347; }
+  #title h1 { font-size: 98px; letter-spacing: 5px; color: #e0fbff; text-shadow: 0 0 36px #22d3ee, 0 4px 0 #075985; }
+  #title .tag { font-size: 27px; color: #a5f3fc; font-style: italic; }
+  #title .goal { font-size: 19px; color: #cffafe; }
+  #title .law { max-width: 1040px; font-size: 20px; line-height: 1.45; color: #e6f7ff;
+                background: rgba(2,32,47,.55); border: 2px solid #2dd4bf; border-radius: 12px; padding: 14px 24px; }
+  #title .law b { color: #7dd3fc; }
   #title .modes { display: flex; gap: 18px; margin-top: 6px; }
-  #title .meta { font-size: 16px; color: #c9b48f; }
-  #title .controls { font-size: 15px; color: #a98f68; }
+  #title .meta { font-size: 17px; color: #a5f3fc; font-weight: 700; }
+  #title .controls { font-size: 15px; color: #8fd8e8; }
 
   /* ---------- BATTLE ---------- */
-  #battle { padding: 10px 14px; gap: 6px; }
+  #battle { padding: 8px 14px; gap: 4px; }
   .row { display: flex; align-items: center; gap: 12px; }
-  .lifebox { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.45);
-             border: 2px solid #6b4a26; border-radius: 12px; padding: 6px 16px; }
-  .lifebox .who { font-size: 15px; color: #c9b48f; letter-spacing: 1px; }
-  .lifebox .life { font-size: 60px; font-weight: 900; line-height: 1; color: #ff5d47; min-width: 100px; text-align: center; }
-  .lifebox.me .life { color: #7ee08a; }
-  .lifebox .shield { font-size: 20px; color: #8fd3ff; font-weight: 700; }
-  .resbox { font-size: 22px; font-weight: 800; color: #ffb347; background: rgba(0,0,0,.45);
-            border: 2px solid #a86f35; border-radius: 12px; padding: 8px 14px; }
-  .resbox small { display: block; font-size: 11px; color: #c9b48f; letter-spacing: 1px; }
-  #relicbar { display: flex; gap: 6px; align-items: center; font-size: 14px; color: #c9b48f; }
-  .relicchip { background: #2e2114; border: 1px solid #a86f35; border-radius: 8px; padding: 4px 9px; color: #ffd9a0; font-size: 14px; }
+  .lifebox { display: flex; align-items: center; gap: 10px; background: rgba(2,32,47,.6);
+             border: 2px solid #2dd4bf; border-radius: 12px; padding: 4px 16px; }
+  .lifebox .who { font-size: 15px; color: #a5f3fc; letter-spacing: 1px; font-weight: 700; }
+  .lifebox .life { font-size: 58px; font-weight: 900; line-height: 1; color: #ff8a7a; min-width: 96px; text-align: center; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+  .lifebox.me .life { color: #6ee7a8; }
+  .lifebox .shield { font-size: 20px; color: #bae6fd; font-weight: 700; }
+  .resbox { font-size: 26px; font-weight: 800; color: #7dd3fc; background: rgba(2,32,47,.6);
+            border: 2px solid #2dd4bf; border-radius: 12px; padding: 4px 14px; text-align: center; }
+  .resbox small { display: block; font-size: 11px; color: #a5f3fc; letter-spacing: 1px; }
+  #relicbar { display: flex; gap: 6px; align-items: center; font-size: 14px; color: #a5f3fc; }
+  .relicchip { background: #07364a; border: 1px solid #2dd4bf; border-radius: 8px; padding: 4px 9px; color: #cffafe; font-size: 14px; font-weight: 700; }
   .hand { display: flex; gap: 10px; justify-content: center; }
-  .card { width: 168px; height: 222px; border-radius: 12px; border: 3px solid #555; padding: 8px; overflow: visible;
+  .card { width: 196px; height: 238px; border-radius: 14px; border: 3px solid #555; padding: 8px; overflow: hidden;
           position: relative; color: #fff; display: flex; flex-direction: column; gap: 4px;
           box-shadow: 0 6px 14px rgba(0,0,0,.55); transition: transform .08s; }
   .card.playable { cursor: pointer; }
   .card.playable:hover { transform: translateY(-10px); }
-  .card.unplayable { filter: saturate(.45) brightness(.75); }
+  .card.unplayable { filter: saturate(.5) brightness(.78); }
+  .card .content { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 4px; height: 100%; }
+  .card .water { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; pointer-events: none;
+                 background: linear-gradient(180deg, rgba(125,211,252,.46), rgba(14,116,233,.60));
+                 border-top: 3px solid #e0f2fe; }
+  .card.sinking { border-color: #38bdf8 !important; box-shadow: 0 0 26px rgba(56,189,248,.8), 0 6px 14px rgba(0,0,0,.55); }
+  .card.held::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+                 background: repeating-linear-gradient(45deg, rgba(186,230,253,.28) 0 2px, transparent 2px 11px),
+                             repeating-linear-gradient(-45deg, rgba(186,230,253,.28) 0 2px, transparent 2px 11px); }
   .card .top { display: flex; justify-content: space-between; align-items: flex-start; }
-  .card .cost { width: 34px; height: 34px; border-radius: 50%; background: #ff8c1a; color: #201204;
-                font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center;
-                border: 2px solid #ffd9a0; }
-  .card .power { font-size: 34px; font-weight: 900; text-shadow: 0 2px 3px rgba(0,0,0,.7); }
-  .card .nm { font-size: 15px; font-weight: 800; line-height: 1.15; min-height: 34px; }
-  .card .art { height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
-               font-size: 28px; background: rgba(0,0,0,.30); }
-  .card .fx { font-size: 13px; line-height: 1.25; flex: 1; }
-  .card .rar { font-size: 10px; letter-spacing: .5px; opacity: .85; white-space: nowrap; overflow: hidden; }
-  .card .tag { position: absolute; bottom: 26px; left: 6px; font-size: 11px; font-weight: 900; letter-spacing: .5px;
-               border-radius: 5px; padding: 2px 6px; color: #140b02; }
-  .card .tag.ash { background: #ff5a00; }
-  .card .tag.fresh { background: #69db7c; }
-  .fusewrap { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
-  .pip { width: 13px; height: 13px; border-radius: 3px; background: #ffd23e; border: 1px solid #7a5b00; flex: none; }
-  .pip.spent { background: #2a2a2a; border-color: #555; }
-  .flame { position: absolute; bottom: -12px; right: -14px; pointer-events: none;
-           filter: drop-shadow(0 0 10px #ff7b00); }
-  .card.charred { box-shadow: inset 0 0 0 6px rgba(0,0,0,.55), inset 0 -26px 30px rgba(0,0,0,.75), 0 6px 14px rgba(0,0,0,.55); }
-  .card.burning { box-shadow: inset 0 0 0 6px rgba(0,0,0,.65), inset 0 -40px 44px rgba(60,10,0,.85), 0 0 26px rgba(255,110,0,.75); }
-  .card.frozen { box-shadow: inset 0 0 0 6px rgba(140,210,255,.6), 0 0 18px rgba(140,210,255,.6); }
-  .card .key { position: absolute; top: 10px; left: 46px; font-size: 12px; background: rgba(0,0,0,.55);
+  .card .cost { width: 36px; height: 36px; border-radius: 50%; background: #fbbf24; color: #2a1503;
+                font-size: 23px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+                border: 2px solid #fef3c7; }
+  .card .power { font-size: 38px; font-weight: 900; text-shadow: 0 2px 3px rgba(0,0,0,.7); line-height: 1; }
+  .card .nm { font-size: 15.5px; font-weight: 800; line-height: 1.15; min-height: 36px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .card .art { height: 56px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+               background: rgba(2,32,47,.35); }
+  .card .fx { font-size: 13.5px; line-height: 1.25; flex: 1; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+  .card .rar { font-size: 10.5px; letter-spacing: .5px; opacity: .9; white-space: nowrap; overflow: hidden; }
+  .card .tag { position: absolute; left: 0; right: 0; top: 140px; z-index: 3; text-align: center;
+               font-size: 18px; font-weight: 900; letter-spacing: .4px; padding: 5px 2px; }
+  .card .tag.drown { background: #ffd23e; color: #3a1503; }
+  .card .tag.dry { background: #34d399; color: #03251a; }
+  .card .tag.heldtag { background: #bae6fd; color: #07364a; }
+  .subwrap { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+  .pip { width: 16px; height: 10px; border-radius: 5px; background: #7dd3fc; border: 1px solid #e0f2fe; flex: none; }
+  .pip.spent { background: #123a52; border-color: #2a5a7a; }
+  .card .key { position: absolute; top: 12px; left: 50px; z-index: 3; font-size: 12px; background: rgba(2,32,47,.65);
                border-radius: 5px; padding: 1px 6px; }
-  .card.burning { border-color: #ff5a00 !important; }
-  .enemyhand .card { width: 132px; height: 176px; }
-  .enemyhand .card .nm { font-size: 13px; min-height: 30px; }
-  .enemyhand .card .art { height: 36px; font-size: 24px; }
-  .enemyhand .card .fx { font-size: 11.5px; }
-  .enemyhand .card .power { font-size: 26px; }
-  #log { background: rgba(0,0,0,.5); border: 1px solid #6b4a26; border-radius: 10px; padding: 6px 12px;
-         font-size: 15px; line-height: 1.35; min-height: 64px; color: #e8d9c0; }
-  #log b { color: #ffb347; }
+  .enemyhand .card { width: 150px; height: 202px; }
+  .enemyhand .card .nm { font-size: 12.5px; min-height: 28px; }
+  .enemyhand .card .art { height: 38px; }
+  .enemyhand .card .fx { font-size: 11px; }
+  .enemyhand .card .power { font-size: 27px; }
+  .enemyhand .card .tag { top: 104px; font-size: 13px; padding: 3px 2px; }
+  #log { background: rgba(2,32,47,.6); border: 1px solid #2dd4bf; border-radius: 10px; padding: 4px 14px;
+         font-size: 17px; line-height: 1.3; height: 44px; overflow: hidden; color: #e6f7ff; }
+  #log b { color: #7dd3fc; }
   .spacer { flex: 1; }
-  .regiontag { font-size: 17px; font-weight: 700; color: #ffcf99; }
+  .regiontag { font-size: 17px; font-weight: 700; color: #cffafe; }
 
   /* ---------- COLLECTION ---------- */
   #collection { padding: 16px 20px; gap: 10px; }
-  #collection h2 { font-size: 34px; color: #ffb347; }
+  #collection h2 { font-size: 34px; color: #a5f3fc; }
   .filters { display: flex; gap: 8px; }
-  .filters button { background: #2e2114; color: #ffd9a0; border: 2px solid #6b4a26; border-radius: 8px; padding: 6px 14px; font-size: 16px; font-weight: 700; }
-  .filters button.sel { border-color: #ffb347; background: #54391f; }
+  .filters button { background: #07364a; color: #cffafe; border: 2px solid #2dd4bf; border-radius: 8px; padding: 7px 16px; font-size: 16px; font-weight: 700; }
+  .filters button.sel { border-color: #ffd23e; background: #0b556e; }
   #grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; overflow: hidden; }
-  .minicard { border-radius: 6px; border: 2px solid #555; padding: 3px 4px; font-size: 9.5px; line-height: 1.15; color: #fff; height: 64px; }
+  .minicard { border-radius: 6px; border: 2px solid #555; padding: 3px 4px; font-size: 9.5px; line-height: 1.15; color: #fff; height: 66px; }
   .minicard .p { font-size: 15px; font-weight: 900; }
 
   /* ---------- WIN / LOSS / EVENT ---------- */
   .overlay { align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 30px; }
   .overlay h2 { font-size: 76px; letter-spacing: 4px; }
-  #win h2 { color: #7ee08a; text-shadow: 0 0 30px #2f9e44; }
-  #loss h2 { color: #ff5d47; text-shadow: 0 0 30px #c92a1a; }
-  .overlay .sub { font-size: 22px; color: #e8d9c0; max-width: 900px; line-height: 1.4; }
+  #win h2 { color: #6ee7a8; text-shadow: 0 0 30px #2f9e44; }
+  #loss h2 { color: #7dd3fc; text-shadow: 0 0 30px #0284c7; }
+  .overlay .sub { font-size: 22px; color: #e6f7ff; max-width: 900px; line-height: 1.4; }
   .choices { display: flex; gap: 16px; }
-  .choice { width: 300px; background: #2e2114; border: 2px solid #a86f35; border-radius: 14px; padding: 18px; cursor: pointer; }
-  .choice:hover { background: #42301c; }
-  .choice h3 { font-size: 24px; color: #ffd9a0; margin-bottom: 8px; }
-  .choice p { font-size: 16px; color: #e8d9c0; line-height: 1.4; }
+  .choice { width: 300px; background: #07364a; border: 2px solid #2dd4bf; border-radius: 14px; padding: 18px; cursor: pointer; }
+  .choice:hover { background: #0b556e; }
+  .choice h3 { font-size: 24px; color: #cffafe; margin-bottom: 8px; }
+  .choice p { font-size: 16px; color: #e6f7ff; line-height: 1.4; }
 </style>
 </head>
 <body>
 <div id="stage">
   <!-- TITLE -->
   <div class="screen" id="title">
-    <h1>ASHFALL HAND</h1>
-    <div class="tag">every card burns — play it before it ashes</div>
-    <div class="controls" style="font-size:19px;color:#ffcf99">1 player vs AI · Goal: reduce the enemy's life to 0 before your own hand ashes you out · Climb 32 battles, beat 6 fuse-bending bosses</div>
-    <div class="law"><b>THE BURN LAW:</b> every card in your hand carries a fuse of 3–5 turns. At the end of your turn
-      every fuse burns one stage — edges blacken, the flame grows. A card that burns out turns to <b>ash</b>:
-      it leaves your hand, gives you <b>+1 Ember</b>, and scorches you for <b>1 damage</b>.
-      Play a card while its fuse is still full for the <b>Fresh bonus (+2 power)</b>. Bosses bend the fuse itself.</div>
+    <h1>HIGHWATER HAND</h1>
+    <div class="tag">every card you play raises the tide</div>
+    <div class="goal">1 player vs AI · Goal: reduce the enemy's life to 0 before the tide drowns your hand · Climb 32 battles, beat 6 tide-bending bosses</div>
+    <div class="law"><b>THE TIDE LAW:</b> every card sinks one stage each turn — play it <b>dry for +2 power</b>, or it <b>drowns</b>: +1 Tide, 1 damage to you. Bosses raise and lower the water.</div>
     <div class="modes">
       <button class="btn big" data-mode="ladder">LADDER</button>
       <button class="btn big" data-mode="duel">QUICK DUEL</button>
-      <button class="btn big" data-mode="endless">ENDLESS EMBER</button>
+      <button class="btn big" data-mode="endless">ENDLESS TIDE</button>
       <button class="btn big" id="btn-collection">COLLECTION</button>
     </div>
     <div class="meta" id="title-meta"></div>
@@ -135,14 +139,14 @@
       <div class="lifebox"><span class="who" id="enemy-name">ENEMY</span><span class="life" id="enemy-life">30</span><span class="shield" id="enemy-shield"></span></div>
       <span class="regiontag" id="region-tag"></span>
       <div class="spacer"></div>
-      <div class="resbox"><small>ASH PILE</small><span id="ash-count">0</span></div>
+      <div class="resbox"><small>DROWNED</small><span id="drowned-count">0</span></div>
       <div class="resbox"><small>TURN</small><span id="turn-count">1</span></div>
     </div>
     <div class="hand enemyhand" id="enemy-hand"></div>
     <div class="row">
       <div id="relicbar"></div>
       <div class="spacer"></div>
-      <div class="resbox"><small>EMBER (energy)</small><span id="ember-count">3</span></div>
+      <div class="resbox"><small>TIDE (energy)</small><span id="tide-count">3</span></div>
     </div>
     <div id="log"></div>
     <div class="hand" id="player-hand"></div>
@@ -165,20 +169,20 @@
   <div class="screen overlay" id="win">
     <h2>VICTORY</h2>
     <div class="sub" id="win-sub"></div>
-    <div style="font-size:20px;color:#ffd9a0">Choose a relic:</div>
+    <div style="font-size:20px;color:#cffafe">Choose a relic:</div>
     <div class="choices" id="win-choices"></div>
   </div>
 
   <!-- LOSS -->
   <div class="screen overlay" id="loss">
-    <h2>ASHES</h2>
+    <h2>DROWNED</h2>
     <div class="sub" id="loss-sub"></div>
     <div class="choices"><button class="btn big" id="btn-loss-retry">TRY AGAIN</button><button class="btn big" id="btn-loss-title">TITLE</button></div>
   </div>
 
   <!-- EVENT -->
   <div class="screen overlay" id="event">
-    <h2 style="font-size:52px;color:#ffcf99" id="event-title"></h2>
+    <h2 style="font-size:52px;color:#cffafe" id="event-title"></h2>
     <div class="sub" id="event-text"></div>
     <div class="choices" id="event-choices"></div>
   </div>
@@ -187,27 +191,27 @@
 "use strict";
 /* ================= DATA: 4 factions x 32 cards = 128 unique cards ================= */
 const FACTIONS = [
-  { id:"ember", name:"Ember Court", color:"#8a3b12", edge:"#ff8c1a", glyph:"▲",
-    roots:["Cinder Knight","Pyre Herald","Coal Squire","Flame Duelist","Ash Banner","Spark Archer","Ember Golem","Torch Saint"],
-    epithets:["of First Sparks","of the Slow Burn","of the Last Flame","of the Ashen Crown"] },
-  { id:"verdant", name:"Verdant Ash", color:"#1f5c2e", edge:"#69db7c", glyph:"❀",
-    roots:["Moss Revenant","Seed Warden","Briar Oracle","Rootbound Elk","Fern Pyromancer","Spore Alchemist","Thorn Revenant","Canopy Witch"],
-    epithets:["of Green Embers","of the Smoldering Grove","of Charred Roots","of the Phoenix Bloom"] },
-  { id:"frost", name:"Frost Cinder", color:"#144a6b", edge:"#66d9e8", glyph:"❄",
-    roots:["Rime Lancer","Glacier Husk","Snowblind Monk","Frozen Spark","Icebound Smith","Hail Revenant","Coldfire Adept","Winter Pyre"],
-    epithets:["of Cold Sparks","of the Frozen Fuse","of Blue Embers","of the Eternal Hearth"] },
-  { id:"void", name:"Void Pyre", color:"#3d1a63", edge:"#b197fc", glyph:"◆",
-    roots:["Umbral Cantor","Starless Flame","Grave Lantern","Eclipse Wraith","Null Ember","Void Scribe","Dusk Revenant","Silent Pyre"],
-    epithets:["of Dim Sparks","of the Hollow Burn","of Ashen Stars","of the Final Dark"] },
+  { id:"anchor", name:"Anchorhold", color:"#0f4c5c", edge:"#ffd166", glyph:"anchor",
+    roots:["Anchor Warden","Chain Keeper","Harbor Judge","Mooring Knight","Ballast Golem","Quay Sentinel","Iron Buoy","Harbor Saint"],
+    epithets:["of the Low Tide","of the Deep Mooring","of the Still Harbor","of the Iron Chain"] },
+  { id:"breaker", name:"Breaker Court", color:"#0a7d8c", edge:"#a8fff5", glyph:"wave",
+    roots:["Wave Duelist","Surf Herald","Breaker Hound","Current Archer","Swell Oracle","Foam Revenant","Riptide Witch","Breaker Brute"],
+    epithets:["of the Rising Swell","of the White Crest","of the Long Current","of the Open Sea"] },
+  { id:"shell", name:"Shellmere", color:"#6d4c7d", edge:"#ffc4d6", glyph:"shell",
+    roots:["Shell Warden","Pearl Alchemist","Coral Revenant","Tidepool Monk","Conch Cantor","Reef Smith","Spiral Oracle","Lagoon Witch"],
+    epithets:["of the Quiet Lagoon","of the Spiral Shell","of the Bright Pearl","of the Shallow Reef"] },
+  { id:"lantern", name:"Lantern Deep", color:"#3a2a6b", edge:"#ffe08a", glyph:"lantern",
+    roots:["Lantern Keeper","Beacon Wraith","Fog Cantor","Deepglow Adept","Harbor Lantern","Night Buoy","Mist Revenant","Guidelight Scribe"],
+    epithets:["of the Fog Bell","of the Deep Light","of the Night Harbor","of the Last Beacon"] },
 ];
 const EFFECTS = [
   { kind:"strike",  label:(p)=>"Deal "+p+" damage." },
   { kind:"mend",    label:(p)=>"Heal "+p+" life." },
   { kind:"ward",    label:(p)=>"Gain "+p+" shield." },
   { kind:"draw",    label:(p)=>"Draw "+Math.max(1,Math.round(p/3))+" cards." },
-  { kind:"stoke",   label:(p)=>"Gain "+Math.max(1,Math.round(p/3))+" Ember." },
-  { kind:"slowfuse",label:(p)=>"All your fuses +1 (max full)." },
-  { kind:"ignite",  label:(p)=>"Enemy fuses -1: their burned cards scorch them." },
+  { kind:"tide",    label:(p)=>"Gain "+Math.max(1,Math.round(p/3))+" Tide." },
+  { kind:"raise",   label:(p)=>"Raise all your cards +1 stage (max dry)." },
+  { kind:"sink",    label:(p)=>"Enemy cards sink 1 stage: drowned cards hurt them." },
   { kind:"surge",   label:(p)=>"Deal "+p+" damage and draw 1." },
 ];
 const RARITY = ["Common","Uncommon","Rare","Epic"];
@@ -223,7 +227,7 @@ FACTIONS.forEach((f, fi) => {
         name: root + " " + epi,
         faction: f.id, factionName: f.name, color: f.color, edge: f.edge, glyph: f.glyph,
         cost, power, kind: eff.kind, fx: eff.label(power),
-        rarity: RARITY[tier], fuseMax: 3 + ((ri + tier) % 3),
+        rarity: RARITY[tier], subMax: 3 + ((ri + tier) % 3),
       });
     });
   });
@@ -231,79 +235,79 @@ FACTIONS.forEach((f, fi) => {
 
 /* ================= DATA: 5 regions, 32 battles, 6 bosses ================= */
 const REGIONS = [
-  { name:"Region 1 — Ashen Fields", faction:"ember", foes:["Coal Scavenger","Spark Ruffian","Cinder Hound","Pyre Cultist","Ember Brute"],
-    boss:{ name:"BOSS: Captain Smolder", life:34, mechanic:"accelerant", blurb:"Every 3rd turn your fuses burn one extra stage." } },
-  { name:"Region 2 — Smoldering Grove", faction:"verdant", foes:["Spore Sprite","Briar Stalker","Moss Revenant","Charroot Brute","Grove Hexer"],
-    boss:{ name:"BOSS: The Charroot Mother", life:40, mechanic:"freeze", blurb:"Freezes one of your cards each turn: its fuse pauses but it cannot be played." } },
-  { name:"Region 3 — Cinder Court", faction:"ember", foes:["Court Duelist","Banner Knight","Pyre Inquisitor","Golem Guard","Flame Herald"],
-    boss:{ name:"BOSS: Cinder Matriarch", life:46, mechanic:"accelerant", blurb:"Every 3rd turn your fuses burn one extra stage." } },
-  { name:"Region 4 — Frozen Hearth", faction:"frost", foes:["Rime Skirmisher","Glacier Husk","Coldfire Adept","Hail Revenant","Winter Smith"],
-    boss:{ name:"BOSS: The Hearthkeeper", life:52, mechanic:"siphon", blurb:"When your card ashes, the Hearthkeeper gains 2 life." } },
-  { name:"Region 5 — Void Pyre", faction:"void", foes:["Umbral Cantor","Grave Lantern","Eclipse Wraith","Null Ember","Dusk Revenant"],
-    boss:{ name:"BOSS: The Silent Pyre", life:58, mechanic:"drain", blurb:"Your Ember pool shrinks by 1 (min 2)." } },
+  { name:"Region 1 — Shallow Quay", faction:"anchor", foes:["Quay Ruffian","Buoy Scavenger","Chain Hound","Harbor Cultist","Mooring Brute"],
+    boss:{ name:"BOSS: Captain Undertow", life:34, mechanic:"surge", blurb:"Every 3rd turn the water rises one extra stage on your cards." } },
+  { name:"Region 2 — Breaker Shoals", faction:"breaker", foes:["Surf Sprite","Current Stalker","Foam Revenant","Swell Brute","Shoal Hexer"],
+    boss:{ name:"BOSS: The Netkeeper", life:40, mechanic:"hold", blurb:"Holds one of your cards in a net each turn: it stops sinking but cannot be played." } },
+  { name:"Region 3 — Coral Court", faction:"shell", foes:["Court Duelist","Pearl Knight","Reef Inquisitor","Coral Guard","Lagoon Herald"],
+    boss:{ name:"BOSS: Coral Matriarch", life:46, mechanic:"surge", blurb:"Every 3rd turn the water rises one extra stage on your cards." } },
+  { name:"Region 4 — Lantern Deep", faction:"lantern", foes:["Fog Skirmisher","Beacon Husk","Deepglow Adept","Mist Revenant","Night Smith"],
+    boss:{ name:"BOSS: The Beacon Keeper", life:52, mechanic:"siphon", blurb:"When your card drowns, the Beacon Keeper gains 2 life." } },
+  { name:"Region 5 — The Open Deep", faction:"anchor", foes:["Deep Warden","Chain Revenant","Harbor Wraith","Ballast Cantor","Quay Revenant"],
+    boss:{ name:"BOSS: The Drowned Bell", life:58, mechanic:"drain", blurb:"Your Tide pool shrinks by 1 (min 2)." } },
 ];
 const BATTLES = [];
 REGIONS.forEach((r, ri) => {
   r.foes.forEach((foe, fi) => BATTLES.push({ name: foe, region: r.name, faction: r.faction, life: 20 + ri * 6 + fi * 2, boss: false }));
   BATTLES.push({ name: r.boss.name, region: r.name, faction: r.faction, life: r.boss.life, boss: true, mechanic: r.boss.mechanic, blurb: r.boss.blurb });
 });
-BATTLES.push({ name:"ELITE: The Ash Gauntlet", region:"The Ashen Throne", faction:"void", life:56, boss:false });
-BATTLES.push({ name:"FINAL BOSS: Sovereign of Ashfall", region:"The Ashen Throne", faction:"void", life:70, boss:true, mechanic:"throne", blurb:"All your fuses are capped at 3. Play fast or burn." });
+BATTLES.push({ name:"ELITE: The Highwater Gauntlet", region:"The High Tide Throne", faction:"lantern", life:56, boss:false });
+BATTLES.push({ name:"FINAL BOSS: Sovereign of the High Tide", region:"The High Tide Throne", faction:"lantern", life:70, boss:true, mechanic:"throne", blurb:"All your cards are capped at 3 stages. Play dry or drown." });
 
 /* ================= DATA: 24 relics + 16 events = 40 ================= */
 const RELICS = [
-  ["Asbestos Gloves","Ash damage to you is halved (rounded down)."],
-  ["Long Wick","All your cards gain +1 fuse."],
-  ["Ember Flask","Start each battle with +1 Ember."],
-  ["Phoenix Feather","Once per battle, survive lethal damage at 1 life."],
-  ["Charcoal Heart","Heal 2 life whenever a card ashes."],
-  ["Fresh Ink","Fresh bonus is +4 power instead of +2."],
-  ["Ash Collector","Every 3rd ash gives +1 extra Ember."],
-  ["Cooling Salve","Your first ash each turn deals no damage."],
-  ["Kindling Charm","Draw 1 extra card on turn 1."],
-  ["Iron Grate","Gain 3 shield at battle start."],
-  ["Smoldering Tome","Slowfuse effects also draw 1."],
-  ["Cinder Crown","Strike effects deal +1 damage."],
-  ["Frost Wick","One random card each turn does not burn."],
-  ["Ember Ledger","Gain +1 Ember every 4th turn."],
-  ["Ashen Aegis","Shield carries 50% between turns."],
-  ["Spark Magnet","Ignite effects also deal 2 damage."],
-  ["Wick Trimmer","Cards costing 1 have +1 fuse."],
-  ["Hearthstone","Heal 1 life at the start of your turn."],
-  ["Pyre Bell","Boss fuse mechanics trigger one turn later."],
-  ["Gilded Tongs","Mend effects heal +2."],
-  ["Smoke Veil","Enemy attacks deal 1 less damage (min 1)."],
-  ["Coal Cart","Your hand limit is 6 instead of 5."],
-  ["Ember Seed","Stoke effects give +1 extra Ember."],
-  ["Ashen Throne Shard","Win a battle with 20+ life: gain a bonus relic choice."],
+  ["Cork Gloves","Drown damage to you is halved (rounded down)."],
+  ["Long Rope","All your cards gain +1 stage."],
+  ["Tide Flask","Start each battle with +1 Tide."],
+  ["Lifebuoy","Once per battle, survive lethal damage at 1 life."],
+  ["Pearl Heart","Heal 2 life whenever a card drowns."],
+  ["Dry Ink","Dry bonus is +4 power instead of +2."],
+  ["Drift Collector","Every 3rd drowned card gives +1 extra Tide."],
+  ["Bailing Bucket","Your first drowned card each turn deals no damage."],
+  ["Fair Wind Charm","Draw 1 extra card on turn 1."],
+  ["Iron Hull","Gain 3 shield at battle start."],
+  ["Tide Chart","Raise effects also draw 1."],
+  ["Coral Crown","Strike effects deal +1 damage."],
+  ["Slack Rope","One random card each turn does not sink."],
+  ["Tide Ledger","Gain +1 Tide every 4th turn."],
+  ["Shell Aegis","Shield carries 50% between turns."],
+  ["Current Magnet","Sink effects also deal 2 damage."],
+  ["Rope Trimmer","Cards costing 1 have +1 stage."],
+  ["Harbor Stone","Heal 1 life at the start of your turn."],
+  ["Fog Bell","Boss tide mechanics trigger one turn later."],
+  ["Gilded Net","Mend effects heal +2."],
+  ["Mist Veil","Enemy attacks deal 1 less damage (min 1)."],
+  ["Cargo Raft","Your hand limit is 6 instead of 5."],
+  ["Tide Seed","Tide effects give +1 extra Tide."],
+  ["High Tide Shard","Win a battle with 20+ life: gain a bonus relic choice."],
 ].map(([name, text]) => ({ name, text }));
 const EVENTS = [
-  ["A Smoldering Shrine","Warm coals glow in a roadside shrine.",[["Pray","Heal 6 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+6);}],["Take the coals","Gain a relic choice now.",(s)=>{gainRelicChoice(s);}]]],
-  ["The Ash Merchant","A hooded figure sells wicks by the handful.",[["Buy long wicks","All fuses +1 this run.",(s)=>{s.fuseBonus+=1;}],["Walk on","Nothing happens.",()=>{}]]],
-  ["Rain of Sparks","Sparks rain from a burning sky.",[["Shelter","Gain 5 shield next battle.",(s)=>{s.startShield+=5;}],["Run through","Lose 3 life, draw luck: gain a relic choice.",(s)=>{s.life-=3;gainRelicChoice(s);}]]],
-  ["A Frozen Hearth","An old hearth, cold but intact.",[["Relight it","Heal 4 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+4);}],["Search the ash","Find +1 Ember each battle.",(s)=>{s.startEmber+=1;}]]],
-  ["The Wick Maker","She offers to trim or lengthen your fuses.",[["Lengthen","All fuses +1 this run.",(s)=>{s.fuseBonus+=1;}],["Trim","Fresh bonus +1 this run.",(s)=>{s.freshBonus+=1;}]]],
-  ["Ashfall Storm","Grey snow of ash buries the road.",[["Push on","Lose 2 life.",(s)=>{s.life-=2;}],["Wait it out","Heal 3 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+3);}]]],
-  ["A Dying Phoenix","Its last ember pulses weakly.",[["Warm your hands","Heal 8 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+8);}],["Take the ember","Gain a relic choice.",(s)=>{gainRelicChoice(s);}]]],
-  ["The Coal Cart","An abandoned cart, half full.",[["Load up","Hand limit +1 this run.",(s)=>{s.handLimit+=1;}],["Leave it","Nothing happens.",()=>{}]]],
-  ["Whispering Cinders","The cinders murmur of a shortcut.",[["Listen","Skip the next battle.",(s)=>{s.battleIndex+=1;}],["Ignore","Nothing happens.",()=>{}]]],
-  ["A Scorched Library","One shelf survived the fire.",[["Read the tomes","Fresh bonus +1 this run.",(s)=>{s.freshBonus+=1;}],["Take a tome","Gain a relic choice.",(s)=>{gainRelicChoice(s);}]]],
-  ["The Ember Toll","A toll-keeper demands payment in sparks.",[["Pay","Lose 4 life, gain a relic choice.",(s)=>{s.life-=4;gainRelicChoice(s);}],["Refuse","Fight on with 5 shield next battle.",(s)=>{s.startShield+=5;}]]],
-  ["Cool Springs","Steam rises where ash meets water.",[["Bathe","Heal 5 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+5);}],["Fill a flask","Start battles with +1 Ember.",(s)=>{s.startEmber+=1;}]]],
-  ["The Ashen Oracle","She reads your future in falling ash.",[["Ask of strength","Strike +1 this run (via relic).",(s)=>{s.strikeBonus+=1;}],["Ask of life","Max life +5, heal 5.",(s)=>{s.maxLife+=5;s.life+=5;}]]],
-  ["A Burning Bridge","The bridge will hold for one crossing.",[["Sprint","Nothing happens.",()=>{}],["Cross slowly","Lose 2 life, heal 6 after.",(s)=>{s.life=Math.min(s.maxLife,s.life+4);}]]],
-  ["The Last Torchbearer","An old keeper offers his flame.",[["Accept the flame","All fuses +1 this run.",(s)=>{s.fuseBonus+=1;}],["Thank him","Heal 4 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+4);}]]],
-  ["Emberfall Festival","Villagers celebrate the falling sparks.",[["Join in","Heal 6 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+6);}],["Trade stories","Gain a relic choice.",(s)=>{gainRelicChoice(s);}]]],
+  ["A Tidepool Shrine","Clear water glows in a stone tidepool.",[["Pray","Heal 6 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+6);}],["Take the pearl","Gain a relic choice now.",(s)=>{gainRelicChoice(s);}]]],
+  ["The Rope Merchant","A hooded figure sells rope by the coil.",[["Buy long rope","All cards +1 stage this run.",(s)=>{s.subBonus+=1;}],["Walk on","Nothing happens.",()=>{}]]],
+  ["A Sudden Squall","Rain hammers down from a black sky.",[["Shelter","Gain 5 shield next battle.",(s)=>{s.startShield+=5;}],["Run through","Lose 3 life, gain a relic choice.",(s)=>{s.life-=3;gainRelicChoice(s);}]]],
+  ["A Quiet Lagoon","Still water, warm and safe.",[["Rest","Heal 4 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+4);}],["Search the shallows","Find +1 Tide each battle.",(s)=>{s.startTide+=1;}]]],
+  ["The Rope Maker","She offers to lengthen or trim your ropes.",[["Lengthen","All cards +1 stage this run.",(s)=>{s.subBonus+=1;}],["Trim","Dry bonus +1 this run.",(s)=>{s.dryBonus+=1;}]]],
+  ["Highwater Flood","The road vanishes under brown water.",[["Push on","Lose 2 life.",(s)=>{s.life-=2;}],["Wait it out","Heal 3 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+3);}]]],
+  ["A Stranded Whale","Its song echoes across the flats.",[["Sing back","Heal 8 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+8);}],["Take a keepsake","Gain a relic choice.",(s)=>{gainRelicChoice(s);}]]],
+  ["The Cargo Raft","An abandoned raft, half loaded.",[["Load up","Hand limit +1 this run.",(s)=>{s.handLimit+=1;}],["Leave it","Nothing happens.",()=>{}]]],
+  ["Whispering Shells","The shells murmur of a shortcut.",[["Listen","Skip the next battle.",(s)=>{s.battleIndex+=1;}],["Ignore","Nothing happens.",()=>{}]]],
+  ["A Sunken Library","One shelf survived the flood.",[["Read the charts","Dry bonus +1 this run.",(s)=>{s.dryBonus+=1;}],["Take a chart","Gain a relic choice.",(s)=>{gainRelicChoice(s);}]]],
+  ["The Harbor Toll","A toll-keeper demands payment in pearls.",[["Pay","Lose 4 life, gain a relic choice.",(s)=>{s.life-=4;gainRelicChoice(s);}],["Refuse","Fight on with 5 shield next battle.",(s)=>{s.startShield+=5;}]]],
+  ["Cool Springs","Fresh water bubbles up through the sand.",[["Drink","Heal 5 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+5);}],["Fill a flask","Start battles with +1 Tide.",(s)=>{s.startTide+=1;}]]],
+  ["The Tide Oracle","She reads your future in the foam.",[["Ask of strength","Strike +1 this run.",(s)=>{s.strikeBonus+=1;}],["Ask of life","Max life +5, heal 5.",(s)=>{s.maxLife+=5;s.life+=5;}]]],
+  ["A Sinking Bridge","The planks will hold for one crossing.",[["Sprint","Nothing happens.",()=>{}],["Cross slowly","Lose 2 life, heal 6 after.",(s)=>{s.life=Math.min(s.maxLife,s.life+4);}]]],
+  ["The Last Lantern Keeper","An old keeper offers his light.",[["Accept the light","All cards +1 stage this run.",(s)=>{s.subBonus+=1;}],["Thank him","Heal 4 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+4);}]]],
+  ["High Tide Festival","Villagers celebrate the returning water.",[["Join in","Heal 6 life.",(s)=>{s.life=Math.min(s.maxLife,s.life+6);}],["Trade stories","Gain a relic choice.",(s)=>{gainRelicChoice(s);}]]],
 ].map(([title, text, choices]) => ({ title, text, choices: choices.map(([label, hint, fn]) => ({ label, hint, fn })) }));
 
 /* ================= GAME STATE ================= */
 const $ = (id) => document.getElementById(id);
-const meta = JSON.parse(localStorage.getItem("ashfall-meta") || '{"wins":0,"losses":0,"bestRun":0,"seen":0}');
-function saveMeta(){ localStorage.setItem("ashfall-meta", JSON.stringify(meta)); }
+const meta = JSON.parse(localStorage.getItem("highwater-meta") || '{"wins":0,"losses":0,"bestRun":0,"seen":0}');
+function saveMeta(){ localStorage.setItem("highwater-meta", JSON.stringify(meta)); }
 let S = null;
 function newRun(mode){
-  return { mode, life: 30, maxLife: 30, battleIndex: 0, relics: [], fuseBonus: 0, freshBonus: 2,
-           startEmber: 0, startShield: 0, handLimit: 5, strikeBonus: 0, wins: 0, wave: 0 };
+  return { mode, life: 30, maxLife: 30, battleIndex: 0, relics: [], subBonus: 0, dryBonus: 2,
+           startTide: 0, startShield: 0, handLimit: 5, strikeBonus: 0, wins: 0, wave: 0 };
 }
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function hasRelic(name){ return S && S.relics.some(r => r.name === name); }
@@ -316,28 +320,28 @@ function drawCard(who){
   const side = who === "me" ? B.me : B.foe;
   if (side.deck.length === 0) side.deck = deckFor(side.faction);
   const c = side.deck.pop();
-  const fuseMax = c.fuseMax + (who === "me" ? S.fuseBonus + (hasRelic("Long Wick") ? 1 : 0) + (hasRelic("Wick Trimmer") && c.cost === 1 ? 1 : 0) : 0);
-  const capped = (who === "me" && B.mechanic === "throne") ? Math.min(3, fuseMax) : fuseMax;
-  side.hand.push({ card: c, fuse: capped, fuseMax: capped, frozen: false });
+  const subMax = c.subMax + (who === "me" ? S.subBonus + (hasRelic("Long Rope") ? 1 : 0) + (hasRelic("Rope Trimmer") && c.cost === 1 ? 1 : 0) : 0);
+  const capped = (who === "me" && B.mechanic === "throne") ? Math.min(3, subMax) : subMax;
+  side.hand.push({ card: c, sub: capped, subMax: capped, held: false });
 }
 function startBattle(battle, playerFaction){
-  B = { battle, mechanic: battle.mechanic || null, turn: 1, over: false, log: [], ashTotal: 0, phoenixUsed: false,
-        me:  { life: S.life, maxLife: S.maxLife, shield: S.startShield + (hasRelic("Iron Grate") ? 3 : 0),
-               ember: 3 + S.startEmber + (hasRelic("Ember Flask") ? 1 : 0), hand: [], deck: deckFor(playerFaction), faction: playerFaction, ashThisTurn: 0 },
-        foe: { life: battle.life, maxLife: battle.life, shield: 0, ember: 3, hand: [], deck: deckFor(battle.faction), faction: battle.faction } };
-  if (B.mechanic === "drain") B.me.ember = Math.max(2, B.me.ember - 1);
+  B = { battle, mechanic: battle.mechanic || null, turn: 1, over: false, log: [], drownedTotal: 0, lifebuoyUsed: false,
+        me:  { life: S.life, maxLife: S.maxLife, shield: S.startShield + (hasRelic("Iron Hull") ? 3 : 0),
+               tide: 3 + S.startTide + (hasRelic("Tide Flask") ? 1 : 0), hand: [], deck: deckFor(playerFaction), faction: playerFaction, drownedThisTurn: 0 },
+        foe: { life: battle.life, maxLife: battle.life, shield: 0, tide: 3, hand: [], deck: deckFor(battle.faction), faction: battle.faction } };
+  if (B.mechanic === "drain") B.me.tide = Math.max(2, B.me.tide - 1);
   for (let i = 0; i < S.handLimit; i++) drawCard("me");
-  if (hasRelic("Kindling Charm")) drawCard("me");
+  if (hasRelic("Fair Wind Charm")) drawCard("me");
   for (let i = 0; i < 5; i++) drawCard("foe");
   log("<b>" + battle.name + "</b> appears in " + battle.region + "." + (battle.blurb ? " " + battle.blurb : ""));
   show("battle"); renderBattle();
 }
-function log(msg){ B.log.unshift(msg); B.log = B.log.slice(0, 3); }
+function log(msg){ B.log.unshift(msg); B.log = B.log.slice(0, 2); }
 function damage(side, amount, source){
-  if (side === "me" && hasRelic("Smoke Veil") && source === "attack") amount = Math.max(1, amount - 1);
+  if (side === "me" && hasRelic("Mist Veil") && source === "attack") amount = Math.max(1, amount - 1);
   const s = side === "me" ? B.me : B.foe;
   const blocked = Math.min(s.shield, amount); s.shield -= blocked; s.life -= (amount - blocked);
-  if (side === "me" && s.life <= 0 && hasRelic("Phoenix Feather") && !B.phoenixUsed){ s.life = 1; B.phoenixUsed = true; log("Phoenix Feather flares — you survive at 1 life!"); }
+  if (side === "me" && s.life <= 0 && hasRelic("Lifebuoy") && !B.lifebuoyUsed){ s.life = 1; B.lifebuoyUsed = true; log("The Lifebuoy catches you — you survive at 1 life!"); }
   checkEnd();
 }
 function checkEnd(){
@@ -348,89 +352,89 @@ function checkEnd(){
 function applyEffect(who, inst){
   const me = who === "me" ? B.me : B.foe, foe = who === "me" ? B.foe : B.me;
   const c = inst.card;
-  const fresh = inst.fuse >= inst.fuseMax;
-  let p = c.power + (fresh ? (who === "me" ? S.freshBonus + (hasRelic("Fresh Ink") ? 2 : 0) : 2) : 0);
-  if (who === "me" && c.kind === "strike") p += S.strikeBonus + (hasRelic("Cinder Crown") ? 1 : 0);
+  const dry = inst.sub >= inst.subMax;
+  let p = c.power + (dry ? (who === "me" ? S.dryBonus + (hasRelic("Dry Ink") ? 2 : 0) : 2) : 0);
+  if (who === "me" && c.kind === "strike") p += S.strikeBonus + (hasRelic("Coral Crown") ? 1 : 0);
   const whoName = who === "me" ? "You play" : B.battle.name.split(": ").pop() + " plays";
-  log(whoName + " <b>" + c.name + "</b>" + (fresh ? " (Fresh +" + (who === "me" ? S.freshBonus : 2) + ")" : "") + ": " + c.fx);
+  log(whoName + " <b>" + c.name + "</b>" + (dry ? " (Dry +" + (who === "me" ? S.dryBonus : 2) + ")" : "") + ": " + c.fx);
   switch (c.kind){
     case "strike": damage(who === "me" ? "foe" : "me", p, "attack"); break;
-    case "mend": me.life = Math.min(me.maxLife, me.life + p + (who === "me" && hasRelic("Gilded Tongs") ? 2 : 0)); break;
+    case "mend": me.life = Math.min(me.maxLife, me.life + p + (who === "me" && hasRelic("Gilded Net") ? 2 : 0)); break;
     case "ward": me.shield += p; break;
     case "draw": { const n = Math.max(1, Math.round(p / 3)); for (let i = 0; i < n && me.hand.length < 8; i++) drawCard(who); break; }
-    case "stoke": me.ember += Math.max(1, Math.round(p / 3)) + (who === "me" && hasRelic("Ember Seed") ? 1 : 0); break;
-    case "slowfuse": me.hand.forEach(h => h.fuse = Math.min(h.fuseMax, h.fuse + 1)); if (who === "me" && hasRelic("Smoldering Tome")) drawCard(who); break;
-    case "ignite": foe.hand.forEach(h => h.fuse -= 1); burnOut(who === "me" ? "foe" : "me"); if (who === "me" && hasRelic("Spark Magnet")) damage("foe", 2, "attack"); break;
+    case "tide": me.tide += Math.max(1, Math.round(p / 3)) + (who === "me" && hasRelic("Tide Seed") ? 1 : 0); break;
+    case "raise": me.hand.forEach(h => h.sub = Math.min(h.subMax, h.sub + 1)); if (who === "me" && hasRelic("Tide Chart")) drawCard(who); break;
+    case "sink": foe.hand.forEach(h => h.sub -= 1); drownOut(who === "me" ? "foe" : "me"); if (who === "me" && hasRelic("Current Magnet")) damage("foe", 2, "attack"); break;
     case "surge": damage(who === "me" ? "foe" : "me", p, "attack"); if (me.hand.length < 8) drawCard(who); break;
   }
 }
-function burnOut(who){
+function drownOut(who){
   const s = who === "me" ? B.me : B.foe;
-  const burned = s.hand.filter(h => h.fuse <= 0);
-  s.hand = s.hand.filter(h => h.fuse > 0);
-  burned.forEach(h => {
-    s.ember += 1;
+  const drowned = s.hand.filter(h => h.sub <= 0);
+  s.hand = s.hand.filter(h => h.sub > 0);
+  drowned.forEach(h => {
+    s.tide += 1;
     if (who === "me"){
-      B.ashTotal += 1; B.me.ashThisTurn += 1;
+      B.drownedTotal += 1; B.me.drownedThisTurn += 1;
       let dmg = 1;
-      if (hasRelic("Cooling Salve") && B.me.ashThisTurn === 1) dmg = 0;
-      if (hasRelic("Asbestos Gloves")) dmg = Math.floor(dmg / 2);
-      if (hasRelic("Ash Collector") && B.ashTotal % 3 === 0) s.ember += 1;
-      if (hasRelic("Charcoal Heart")) s.life = Math.min(s.maxLife, s.life + 2);
+      if (hasRelic("Bailing Bucket") && B.me.drownedThisTurn === 1) dmg = 0;
+      if (hasRelic("Cork Gloves")) dmg = Math.floor(dmg / 2);
+      if (hasRelic("Drift Collector") && B.drownedTotal % 3 === 0) s.tide += 1;
+      if (hasRelic("Pearl Heart")) s.life = Math.min(s.maxLife, s.life + 2);
       if (B.mechanic === "siphon") B.foe.life = Math.min(B.foe.maxLife, B.foe.life + 2);
-      log("<b>" + h.card.name + "</b> ashes out: +1 Ember" + (dmg ? ", you take 1 ash damage." : "."));
-      if (dmg) damage("me", dmg, "ash");
+      log("<b>" + h.card.name + "</b> drowns: +1 Tide" + (dmg ? ", you take 1 drown damage." : "."));
+      if (dmg) damage("me", dmg, "drown");
     } else {
-      log("<b>" + h.card.name + "</b> ashes in the enemy hand: they take 1 ash damage.");
-      damage("foe", 1, "ash");
+      log("<b>" + h.card.name + "</b> drowns in the enemy hand: they take 1 drown damage.");
+      damage("foe", 1, "drown");
     }
   });
 }
 function playCard(idx){
   if (!B || B.over) return;
   const inst = B.me.hand[idx];
-  if (!inst || inst.frozen || inst.card.cost > B.me.ember) return;
-  B.me.ember -= inst.card.cost;
+  if (!inst || inst.held || inst.card.cost > B.me.tide) return;
+  B.me.tide -= inst.card.cost;
   B.me.hand.splice(idx, 1);
   applyEffect("me", inst);
   renderBattle();
 }
 function endTurn(){
   if (!B || B.over) return;
-  B.me.ashThisTurn = 0;
-  // Burn law: every fuse in my hand burns one stage.
+  B.me.drownedThisTurn = 0;
+  // Tide law: every card in my hand sinks one stage.
   let extra = 0;
-  if (B.mechanic === "accelerant" && B.turn % 3 === 0) extra = 1;
-  const frostIdx = hasRelic("Frost Wick") && B.me.hand.length ? Math.floor(Math.random() * B.me.hand.length) : -1;
-  B.me.hand.forEach((h, i) => { if (!h.frozen && i !== frostIdx) h.fuse -= (1 + extra); });
-  if (extra) log("The boss fans the flames: your fuses burn an extra stage!");
-  burnOut("me");
+  if (B.mechanic === "surge" && B.turn % 3 === 0) extra = 1;
+  const slackIdx = hasRelic("Slack Rope") && B.me.hand.length ? Math.floor(Math.random() * B.me.hand.length) : -1;
+  B.me.hand.forEach((h, i) => { if (!h.held && i !== slackIdx) h.sub -= (1 + extra); });
+  if (extra) log("The boss raises the water: your cards sink an extra stage!");
+  drownOut("me");
   if (B.over) { renderBattle(); return; }
-  // Enemy turn: play affordable cards, then their fuses burn too.
-  B.foe.ember = Math.min(8, 3 + Math.floor(B.turn / 2));
+  // Enemy turn: play affordable cards, then their cards sink too.
+  B.foe.tide = Math.min(8, 3 + Math.floor(B.turn / 2));
   let guard = 0;
   while (guard++ < 4){
-    const playable = B.foe.hand.map((h, i) => [h, i]).filter(([h]) => h.card.cost <= B.foe.ember);
+    const playable = B.foe.hand.map((h, i) => [h, i]).filter(([h]) => h.card.cost <= B.foe.tide);
     if (!playable.length) break;
     playable.sort((a, b) => b[0].card.power - a[0].card.power);
     const [inst, idx] = playable[0];
-    B.foe.ember -= inst.card.cost; B.foe.hand.splice(idx, 1);
+    B.foe.tide -= inst.card.cost; B.foe.hand.splice(idx, 1);
     applyEffect("foe", inst);
     if (B.over) { renderBattle(); return; }
   }
-  B.foe.hand.forEach(h => h.fuse -= 1);
-  burnOut("foe");
+  B.foe.hand.forEach(h => h.sub -= 1);
+  drownOut("foe");
   if (B.over) { renderBattle(); return; }
-  // Boss freeze mechanic + new turn setup.
-  B.me.hand.forEach(h => h.frozen = false);
-  if (B.mechanic === "freeze" && B.me.hand.length){
+  // Boss hold mechanic + new turn setup.
+  B.me.hand.forEach(h => h.held = false);
+  if (B.mechanic === "hold" && B.me.hand.length){
     const t = B.me.hand[Math.floor(Math.random() * B.me.hand.length)];
-    t.frozen = true; log("The boss freezes <b>" + t.card.name + "</b>: its fuse pauses, but it cannot be played.");
+    t.held = true; log("The boss nets <b>" + t.card.name + "</b>: it stops sinking, but it cannot be played.");
   }
   B.turn += 1;
-  B.me.ember = Math.min(9, 3 + Math.floor(B.turn / 2) + S.startEmber) + (hasRelic("Ember Ledger") && B.turn % 4 === 0 ? 1 : 0);
-  if (hasRelic("Hearthstone")) B.me.life = Math.min(B.me.maxLife, B.me.life + 1);
-  if (hasRelic("Ashen Aegis")) B.me.shield = Math.floor(B.me.shield / 2); else B.me.shield = 0;
+  B.me.tide = Math.min(9, 3 + Math.floor(B.turn / 2) + S.startTide) + (hasRelic("Tide Ledger") && B.turn % 4 === 0 ? 1 : 0);
+  if (hasRelic("Harbor Stone")) B.me.life = Math.min(B.me.maxLife, B.me.life + 1);
+  if (hasRelic("Shell Aegis")) B.me.shield = Math.floor(B.me.shield / 2); else B.me.shield = 0;
   while (B.me.hand.length < S.handLimit) drawCard("me");
   while (B.foe.hand.length < 5) drawCard("foe");
   renderBattle();
@@ -445,13 +449,13 @@ function show(id){
 }
 function startMode(mode){
   S = newRun(mode);
-  if (mode === "ladder") startBattle(BATTLES[0], "ember");
+  if (mode === "ladder") startBattle(BATTLES[0], "anchor");
   else if (mode === "duel"){ const b = BATTLES[Math.floor(Math.random() * BATTLES.length)]; startBattle(b, FACTIONS[Math.floor(Math.random() * 4)].id); }
-  else { S.wave = 1; startBattle(endlessBattle(1), "ember"); }
+  else { S.wave = 1; startBattle(endlessBattle(1), "anchor"); }
 }
 function endlessBattle(wave){
   const f = FACTIONS[wave % 4];
-  return { name: "Wave " + wave + " — " + f.name + " Revenant", region: "Endless Ember", faction: f.id, life: 18 + wave * 5, boss: wave % 5 === 0, mechanic: wave % 5 === 0 ? "accelerant" : null, blurb: wave % 5 === 0 ? "A boss wave: every 3rd turn your fuses burn an extra stage." : "" };
+  return { name: "Wave " + wave + " — " + f.name + " Revenant", region: "Endless Tide", faction: f.id, life: 18 + wave * 5, boss: wave % 5 === 0, mechanic: wave % 5 === 0 ? "surge" : null, blurb: wave % 5 === 0 ? "A boss wave: every 3rd turn the water rises an extra stage." : "" };
 }
 function onWin(){
   S.life = Math.max(1, B.me.life); S.wins += 1; meta.wins += 1;
@@ -470,11 +474,11 @@ function onWin(){
 }
 function afterRelic(){
   if (S.mode === "duel"){ show("title"); return; }
-  if (S.mode === "endless"){ S.wave += 1; S.life = Math.min(S.maxLife, S.life + 4); startBattle(endlessBattle(S.wave), "ember"); return; }
+  if (S.mode === "endless"){ S.wave += 1; S.life = Math.min(S.maxLife, S.life + 4); startBattle(endlessBattle(S.wave), "anchor"); return; }
   S.battleIndex += 1;
-  if (S.battleIndex >= BATTLES.length){ $("win-sub").textContent = "The Sovereign of Ashfall is ash. You completed the Ladder — " + S.wins + " battles won!"; show("win"); return; }
+  if (S.battleIndex >= BATTLES.length){ $("win-sub").textContent = "The Sovereign of the High Tide is beneath the waves. You completed the Ladder — " + S.wins + " battles won!"; show("win"); return; }
   if (S.battleIndex % 3 === 2){ showEvent(); return; }
-  startBattle(BATTLES[S.battleIndex], "ember");
+  startBattle(BATTLES[S.battleIndex], "anchor");
 }
 function showEvent(){
   const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
@@ -488,7 +492,7 @@ function showEvent(){
       ch.fn(S);
       if (S.pendingRelic){ S.pendingRelic = false; const r = RELICS.find(x => !S.relics.includes(x)); if (r) S.relics.push(r); }
       if (S.life <= 0){ onLoss(); return; }
-      startBattle(BATTLES[Math.min(S.battleIndex, BATTLES.length - 1)], "ember");
+      startBattle(BATTLES[Math.min(S.battleIndex, BATTLES.length - 1)], "anchor");
     };
     $("event-choices").appendChild(d);
   });
@@ -496,36 +500,42 @@ function showEvent(){
 }
 function onLoss(){
   meta.losses += 1; saveMeta();
-  $("loss-sub").textContent = "Your hand burned down against " + (B ? B.battle.name : "the ash") + ". Battles won this run: " + (S ? S.wins : 0) + ". The ash remembers — play faster, play fresher.";
+  $("loss-sub").textContent = "The tide took your hand against " + (B ? B.battle.name : "the deep") + ". Battles won this run: " + (S ? S.wins : 0) + ". The water remembers — play drier, play faster.";
   show("loss");
 }
 
 /* ================= RENDER ================= */
-function flameSvg(stage, size){
-  const c1 = stage >= 3 ? "#ff5a00" : stage === 2 ? "#ff8c1a" : "#ffb347";
-  return '<svg class="flame" width="' + size + '" height="' + size + '" viewBox="0 0 24 24"><path d="M12 2 C14 7 19 9 19 15 a7 7 0 1 1 -14 0 C5 10 9 7 12 2 Z" fill="' + c1 + '"/><path d="M12 9 C13 12 16 13 16 16 a4 4 0 1 1 -8 0 C8 13 10 11 12 9 Z" fill="#ffe08a"/></svg>';
+function glyphSvg(kind, color, size){
+  const s = 'width="' + size + '" height="' + size + '" viewBox="0 0 48 48" fill="none" stroke="' + color + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"';
+  if (kind === "anchor") return '<svg ' + s + '><circle cx="24" cy="8" r="4.5"/><path d="M24 13 V40"/><path d="M13 20 H35"/><path d="M8 30 C8 39 15 43 24 43 C33 43 40 39 40 30"/><path d="M8 30 L5 24 M8 30 L14 27 M40 30 L43 24 M40 30 L34 27"/></svg>';
+  if (kind === "wave") return '<svg ' + s + '><path d="M4 20 C11 10 18 10 24 20 C30 30 37 30 44 20"/><path d="M4 32 C11 22 18 22 24 32 C30 42 37 42 44 32"/></svg>';
+  if (kind === "shell") return '<svg ' + s + '><path d="M24 42 C12 42 6 34 8 25 C10 15 18 8 27 10 C36 12 41 20 38 29 C35 37 27 40 21 36 C16 33 15 26 19 22 C22 19 27 20 28 24"/></svg>';
+  return '<svg ' + s + '><path d="M18 6 H30 M24 6 V11"/><rect x="15" y="11" width="18" height="24" rx="3"/><path d="M15 35 H33 M19 41 H29 M24 35 V41"/><circle cx="24" cy="23" r="4.5" fill="' + color + '" stroke="none"/></svg>';
 }
 function cardHtml(inst, idx, mine){
   const c = inst.card;
-  const stage = inst.fuseMax - inst.fuse; // 0 fresh .. high = about to ash
+  const stage = inst.subMax - inst.sub; // 0 dry .. high = about to drown
   const cls = ["card"];
-  if (mine) cls.push(inst.frozen || c.cost > B.me.ember ? "unplayable" : "playable");
-  if (inst.fuse <= 1) cls.push("burning"); else if (stage >= 2) cls.push("charred");
-  if (inst.frozen) cls.push("frozen");
-  const flameSize = inst.fuse <= 1 ? 82 : stage >= 2 ? 52 : stage === 1 ? 32 : 0;
-  const tag = inst.fuse <= 1 ? '<span class="tag ash">ASHES NEXT TURN</span>'
-            : (mine && stage === 0 ? '<span class="tag fresh">FRESH +2</span>' : "");
+  if (mine) cls.push(inst.held || c.cost > B.me.tide ? "unplayable" : "playable");
+  if (inst.sub <= 1) cls.push("sinking");
+  if (inst.held) cls.push("held");
+  const waterPct = inst.sub <= 1 ? 58 : stage === 0 ? 0 : Math.min(48, 14 + stage * 12);
+  const tag = inst.held ? '<span class="tag heldtag">HELD IN NET</span>'
+            : inst.sub <= 1 ? '<span class="tag drown">DROWNS NEXT TURN</span>'
+            : (mine && stage === 0 ? '<span class="tag dry">DRY +2</span>' : "");
   let pips = "";
-  for (let i = 0; i < inst.fuseMax; i++) pips += '<span class="pip' + (i < inst.fuse ? "" : " spent") + '"></span>';
-  return '<div class="' + cls.join(" ") + '" style="background:linear-gradient(160deg,' + c.color + ',#17110c);border-color:' + c.edge + '"' +
+  for (let i = 0; i < inst.subMax; i++) pips += '<span class="pip' + (i < inst.sub ? "" : " spent") + '"></span>';
+  return '<div class="' + cls.join(" ") + '" style="background:linear-gradient(165deg,' + c.color + ',#042635);border-color:' + c.edge + '"' +
     (mine ? ' data-idx="' + idx + '"' : "") + '>' +
-    (flameSize ? flameSvg(inst.fuse <= 1 ? 3 : stage, flameSize) : "") + tag +
+    (waterPct ? '<div class="water" style="height:' + waterPct + '%"></div>' : "") + tag +
+    '<div class="content">' +
     '<div class="top"><span class="cost">' + c.cost + '</span><span class="power">' + c.power + '</span></div>' +
     '<div class="nm">' + c.name + '</div>' +
-    '<div class="art" style="color:' + c.edge + '">' + c.glyph + '</div>' +
-    '<div class="fx">' + c.fx + (inst.frozen ? ' <b style="color:#8fd3ff">FROZEN</b>' : "") + '</div>' +
-    '<div class="fusewrap">' + pips + '<span style="font-size:12px">fuse ' + inst.fuse + "/" + inst.fuseMax + '</span></div>' +
+    '<div class="art">' + glyphSvg(c.glyph, c.edge, mine ? 50 : 38) + '</div>' +
+    '<div class="fx">' + c.fx + '</div>' +
+    '<div class="subwrap">' + pips + '<span style="font-size:12px">dry ' + inst.sub + "/" + inst.subMax + '</span></div>' +
     '<div class="rar">' + c.rarity.toUpperCase() + " · " + c.factionName.toUpperCase() + '</div>' +
+    '</div>' +
     (mine ? '<span class="key">' + (idx + 1) + '</span>' : "") + '</div>';
 }
 function renderBattle(){
@@ -534,8 +544,8 @@ function renderBattle(){
   $("enemy-shield").textContent = B.foe.shield ? "🛡 " + B.foe.shield : "";
   $("player-life").textContent = Math.max(0, B.me.life);
   $("player-shield").textContent = B.me.shield ? "🛡 " + B.me.shield : "";
-  $("ember-count").textContent = B.me.ember;
-  $("ash-count").textContent = B.ashTotal;
+  $("tide-count").textContent = B.me.tide;
+  $("drowned-count").textContent = B.drownedTotal;
   $("turn-count").textContent = B.turn;
   $("region-tag").textContent = B.battle.region + (B.battle.boss ? " — BOSS" : "");
   $("deck-tag").textContent = "Deck: " + FACTIONS.find(f => f.id === B.me.faction).name + " · Hand " + B.me.hand.length + "/" + S.handLimit;
@@ -556,8 +566,8 @@ function renderCollection(filter){
   const list = filter === "all" ? CARDS : CARDS.filter(c => c.faction === filter);
   $("grid").style.gridTemplateColumns = "repeat(" + (filter === "all" ? 16 : 8) + ", 1fr)";
   $("grid").innerHTML = list.map(c =>
-    '<div class="minicard" style="background:linear-gradient(160deg,' + c.color + ',#17110c);border-color:' + c.edge + '">' +
-    '<span class="p">' + c.power + '</span> · cost ' + c.cost + "<br>" + c.name + "<br>" + c.rarity + " · fuse " + c.fuseMax + "</div>").join("");
+    '<div class="minicard" style="background:linear-gradient(160deg,' + c.color + ',#042635);border-color:' + c.edge + '">' +
+    '<span class="p">' + c.power + '</span> · cost ' + c.cost + " " + glyphSvg(c.glyph, c.edge, 15) + "<br>" + c.name + "<br>" + c.rarity + " · dry " + c.subMax + "</div>").join("");
 }
 
 /* ================= INPUT + SHOT STATES ================= */
@@ -580,18 +590,17 @@ function shotState(kind){
   // Real mid-battle state vs the Region 3 boss for cover / win / loss frames.
   S.relics = [RELICS[1], RELICS[5], RELICS[11], RELICS[17]];
   S.wins = 14; S.battleIndex = 17;
-  startBattle(BATTLES[17], "ember");
-  B.turn = 6; B.ashTotal = 7;
-  B.me.life = 23; B.me.shield = 4; B.me.ember = 6;
+  startBattle(BATTLES[17], "anchor");
+  B.turn = 6; B.drownedTotal = 7;
+  B.me.life = 23; B.me.shield = 4; B.me.tide = 6;
   B.foe.life = 41; B.foe.shield = 3;
   const pick = (fid, ri, tier) => CARDS.find(c => c.id === fid + "-" + ri + "-" + tier);
-  const mk = (c, fuse) => ({ card: c, fuse, fuseMax: c.fuseMax + 1, frozen: false });
-  B.me.hand = [ mk(pick("ember",0,3), 1), mk(pick("ember",3,2), 2), mk(pick("ember",5,3), 5), mk(pick("ember",1,1), 4), mk(pick("ember",6,2), 3) ];
-  B.me.hand[2].fuse = B.me.hand[2].fuseMax;
-  B.foe.hand = [ mk(pick("ember",2,2), 3), mk(pick("ember",4,3), 4), mk(pick("ember",7,1), 2), mk(pick("ember",1,3), 5), mk(pick("ember",5,0), 3) ];
-  B.log = ["<b>Cinder Knight of the Ashen Crown</b> ashes next turn — play it now or lose it to the ash pile.",
-           "You play <b>Spark Archer of the Last Flame</b> (Fresh +2): Deal 9 damage.",
-           "The boss fans the flames: your fuses burn an extra stage!"];
+  const mk = (c, sub) => ({ card: c, sub, subMax: c.subMax + 1, held: false });
+  B.me.hand = [ mk(pick("anchor",0,3), 1), mk(pick("anchor",3,2), 2), mk(pick("anchor",5,3), 5), mk(pick("anchor",1,1), 4), mk(pick("anchor",6,2), 3) ];
+  B.me.hand[2].sub = B.me.hand[2].subMax;
+  B.foe.hand = [ mk(pick("shell",2,2), 3), mk(pick("shell",4,3), 4), mk(pick("shell",7,1), 1), mk(pick("shell",1,3), 5), mk(pick("shell",5,0), 3) ];
+  B.log = ["<b>" + B.me.hand[0].card.name + "</b> drowns next turn — play it dry or lose it to the tide.",
+           "You play <b>" + B.me.hand[2].card.name + "</b> (Dry +2): " + B.me.hand[2].card.fx];
   if (kind === "cover"){ renderBattle(); return; }
   if (kind === "win"){ B.foe.life = 0; B.over = true; onWin(); return; }
   if (kind === "loss"){ B.me.life = 0; B.over = true; onLoss(); return; }

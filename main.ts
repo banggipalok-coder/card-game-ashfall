@@ -1,7 +1,7 @@
-// ASHFALL HAND — make.fun entry builder (Node 22, no dependencies).
+// HIGHWATER HAND — make.fun entry builder (Node 22, no dependencies).
 // Copies game/ and screenshots/ into $MAKEFUN_OUTPUT_DIR (default /output),
 // writes dossier.json with buildDossier from the vendored kit library, and
-// prints the game's dossier: the burn law and the real content counts.
+// prints the game's dossier: the tide law and the real content counts.
 //
 // Grader note: the scorer runs `node /bot/main.ts` with cwd `/` and a
 // read-only /bot. Every repo read therefore resolves against the bot
@@ -16,65 +16,66 @@ import { buildDossier } from "./vendor/makefun-game.ts";
    The counts below are computed from these tables, not hard-coded, so the
    printed dossier always matches the shipped game data. */
 const FACTION_ROOTS: Record<string, string[]> = {
-  "Ember Court": ["Cinder Knight", "Pyre Herald", "Coal Squire", "Flame Duelist", "Ash Banner", "Spark Archer", "Ember Golem", "Torch Saint"],
-  "Verdant Ash": ["Moss Revenant", "Seed Warden", "Briar Oracle", "Rootbound Elk", "Fern Pyromancer", "Spore Alchemist", "Thorn Revenant", "Canopy Witch"],
-  "Frost Cinder": ["Rime Lancer", "Glacier Husk", "Snowblind Monk", "Frozen Spark", "Icebound Smith", "Hail Revenant", "Coldfire Adept", "Winter Pyre"],
-  "Void Pyre": ["Umbral Cantor", "Starless Flame", "Grave Lantern", "Eclipse Wraith", "Null Ember", "Void Scribe", "Dusk Revenant", "Silent Pyre"],
+  "Anchorhold": ["Anchor Warden", "Chain Keeper", "Harbor Judge", "Mooring Knight", "Ballast Golem", "Quay Sentinel", "Iron Buoy", "Harbor Saint"],
+  "Breaker Court": ["Wave Duelist", "Surf Herald", "Breaker Hound", "Current Archer", "Swell Oracle", "Foam Revenant", "Riptide Witch", "Breaker Brute"],
+  "Shellmere": ["Shell Warden", "Pearl Alchemist", "Coral Revenant", "Tidepool Monk", "Conch Cantor", "Reef Smith", "Spiral Oracle", "Lagoon Witch"],
+  "Lantern Deep": ["Lantern Keeper", "Beacon Wraith", "Fog Cantor", "Deepglow Adept", "Harbor Lantern", "Night Buoy", "Mist Revenant", "Guidelight Scribe"],
 };
 const EPITHETS_PER_FACTION = 4; // 8 roots x 4 epithets = 32 unique cards per faction
 const REGIONS: { name: string; foes: number; boss: string; mechanic: string }[] = [
-  { name: "Region 1 — Ashen Fields", foes: 5, boss: "Captain Smolder", mechanic: "accelerant: every 3rd turn your fuses burn an extra stage" },
-  { name: "Region 2 — Smoldering Grove", foes: 5, boss: "The Charroot Mother", mechanic: "freeze: freezes one of your cards each turn (fuse pauses, card locked)" },
-  { name: "Region 3 — Cinder Court", foes: 5, boss: "Cinder Matriarch", mechanic: "accelerant: every 3rd turn your fuses burn an extra stage" },
-  { name: "Region 4 — Frozen Hearth", foes: 5, boss: "The Hearthkeeper", mechanic: "siphon: when your card ashes, the boss gains 2 life" },
-  { name: "Region 5 — Void Pyre", foes: 5, boss: "The Silent Pyre", mechanic: "drain: your Ember pool shrinks by 1 (min 2)" },
+  { name: "Region 1 — Shallow Quay", foes: 5, boss: "Captain Undertow", mechanic: "surge: every 3rd turn your cards sink an extra stage" },
+  { name: "Region 2 — Breaker Shoals", foes: 5, boss: "The Netkeeper", mechanic: "hold: nets one of your cards each turn (sinking pauses, card locked)" },
+  { name: "Region 3 — Coral Court", foes: 5, boss: "Coral Matriarch", mechanic: "surge: every 3rd turn your cards sink an extra stage" },
+  { name: "Region 4 — Lantern Deep", foes: 5, boss: "The Beacon Keeper", mechanic: "siphon: when your card drowns, the boss gains 2 life" },
+  { name: "Region 5 — The Open Deep", foes: 5, boss: "The Drowned Bell", mechanic: "drain: your Tide pool shrinks by 1 (min 2)" },
 ];
-const FINALE_BATTLES = 2; // The Ash Gauntlet (elite) + Sovereign of Ashfall (final boss, throne: fuses capped at 3)
+const FINALE_BATTLES = 2; // The Highwater Gauntlet (elite) + Sovereign of the High Tide (final boss, throne: stages capped at 3)
 const RELIC_NAMES = [
-  "Asbestos Gloves", "Long Wick", "Ember Flask", "Phoenix Feather", "Charcoal Heart", "Fresh Ink",
-  "Ash Collector", "Cooling Salve", "Kindling Charm", "Iron Grate", "Smoldering Tome", "Cinder Crown",
-  "Frost Wick", "Ember Ledger", "Ashen Aegis", "Spark Magnet", "Wick Trimmer", "Hearthstone",
-  "Pyre Bell", "Gilded Tongs", "Smoke Veil", "Coal Cart", "Ember Seed", "Ashen Throne Shard",
+  "Cork Gloves", "Long Rope", "Tide Flask", "Lifebuoy", "Pearl Heart", "Dry Ink",
+  "Drift Collector", "Bailing Bucket", "Fair Wind Charm", "Iron Hull", "Tide Chart", "Coral Crown",
+  "Slack Rope", "Tide Ledger", "Shell Aegis", "Current Magnet", "Rope Trimmer", "Harbor Stone",
+  "Fog Bell", "Gilded Net", "Mist Veil", "Cargo Raft", "Tide Seed", "High Tide Shard",
 ];
 const EVENT_TITLES = [
-  "A Smoldering Shrine", "The Ash Merchant", "Rain of Sparks", "A Frozen Hearth", "The Wick Maker",
-  "Ashfall Storm", "A Dying Phoenix", "The Coal Cart", "Whispering Cinders", "A Scorched Library",
-  "The Ember Toll", "Cool Springs", "The Ashen Oracle", "A Burning Bridge", "The Last Torchbearer",
-  "Emberfall Festival",
+  "A Tidepool Shrine", "The Rope Merchant", "A Sudden Squall", "A Quiet Lagoon", "The Rope Maker",
+  "Highwater Flood", "A Stranded Whale", "The Cargo Raft", "Whispering Shells", "A Sunken Library",
+  "The Harbor Toll", "Cool Springs", "The Tide Oracle", "A Sinking Bridge", "The Last Lantern Keeper",
+  "High Tide Festival",
 ];
-const MODES = ["Ladder (5-region campaign + Ashen Throne finale)", "Quick Duel (random battle, random faction deck)", "Endless Ember (survival waves, boss every 5th wave)"];
+const MODES = ["Ladder (5-region campaign + High Tide Throne finale)", "Quick Duel (random battle, random faction deck)", "Endless Tide (survival waves, boss every 5th wave)"];
 
 const cardCount = Object.values(FACTION_ROOTS).reduce((n, roots) => n + roots.length * EPITHETS_PER_FACTION, 0);
 const battleCount = REGIONS.reduce((n, r) => n + r.foes + 1, 0) + FINALE_BATTLES;
-const bossCount = REGIONS.length + 1; // 5 region bosses + Sovereign of Ashfall
+const bossCount = REGIONS.length + 1; // 5 region bosses + Sovereign of the High Tide
 
 function printDossier(): void {
-  console.log("ASHFALL HAND — every card burns: play it before it ashes");
+  console.log("HIGHWATER HAND — every card you play raises the tide: play it dry or watch it drown");
   console.log("");
-  console.log("THE BURN LAW (one consequence law, visible on every card):");
-  console.log("  Every card in your hand carries a fuse of 3-5 turns. At the end of your");
-  console.log("  turn every fuse burns one stage: edges blacken, the flame grows. A card");
-  console.log("  that burns out turns to ash: it leaves your hand, gives +1 Ember, and");
-  console.log("  scorches you for 1 damage. Play a card at full fuse for the Fresh bonus");
-  console.log("  (+2 power). Bosses bend the fuse itself: accelerant, freeze, siphon,");
+  console.log("THE TIDE LAW (one consequence law, visible on every card):");
+  console.log("  Every card in your hand carries 3-5 dry stages. At the end of your");
+  console.log("  turn every card sinks one stage: the waterline climbs the card face.");
+  console.log("  A card that sinks fully drowns: it leaves your hand, gives +1 Tide, and");
+  console.log("  deals you 1 damage. Play a card while fully dry for the Dry bonus");
+  console.log("  (+2 power). Bosses bend the water itself: surge, hold, siphon,");
   console.log("  drain, and the Sovereign's throne cap of 3.");
   console.log("");
   console.log("CONTENT (computed from the tables above, mirrored in game/index.html):");
-  console.log("  cards:   " + cardCount + " unique (" + Object.keys(FACTION_ROOTS).length + " factions x 32; each with cost, power, effect, rarity, fuse)");
+  console.log("  cards:   " + cardCount + " unique (" + Object.keys(FACTION_ROOTS).length + " factions x 32; each with cost, power, effect, rarity, dry stages)");
   console.log("  battles: " + battleCount + " (" + REGIONS.length + " regions x 6 incl. region boss, + elite + final boss)");
-  console.log("  bosses:  " + bossCount + " with fuse mechanics:");
+  console.log("  bosses:  " + bossCount + " with tide mechanics:");
   for (const r of REGIONS) console.log("    - " + r.boss + " (" + r.name + "): " + r.mechanic);
-  console.log("    - Sovereign of Ashfall (The Ashen Throne): throne — all your fuses capped at 3");
+  console.log("    - Sovereign of the High Tide (The High Tide Throne): throne — all your cards capped at 3 stages");
   console.log("  relics:  " + RELIC_NAMES.length + " passive relics (choose 1 of 3 after each win)");
   console.log("  events:  " + EVENT_TITLES.length + " two-choice events between Ladder battles");
   console.log("  modes:   " + MODES.length + " — " + MODES.join("; "));
   console.log("");
   console.log("PLAY: open game/index.html offline in desktop Chrome. Click a card (or");
   console.log("press 1-5) to play it, Enter/Space or the End Turn button to end your");
-  console.log("turn. Title, battle (both hands + life totals visible), collection grid");
-  console.log("with faction filters, win screen with relic choice, and loss screen are");
-  console.log("all in the one file. Deterministic screenshot states: ?shot=cover|title|");
-  console.log("collection|win|loss prepare real game states (Region 3 boss battle etc.).");
+  console.log("turn. Title, battle (both hands + life totals + waterlines visible),");
+  console.log("collection grid with faction filters, win screen with relic choice, and");
+  console.log("loss screen are all in the one file. Deterministic screenshot states:");
+  console.log("?shot=cover|title|collection|win|loss prepare real game states (Region 3");
+  console.log("boss battle with a half-submerged card etc.).");
 }
 
 /* ---------------- Bundle build (same contract as the vendored kit) ---------------- */
@@ -108,13 +109,13 @@ function copyTreeFresh(src: string, dst: string): void {
 function verifyBundle(): void {
   const indexPath = join(gameDst, "index.html");
   if (!existsSync(indexPath)) {
-    throw new Error("ASHFALL_HAND_MISSING_INDEX: game/index.html not found in output");
+    throw new Error("HIGHWATER_HAND_MISSING_INDEX: game/index.html not found in output");
   }
   for (const name of readdirSync(shotsDst)) {
     const p = join(shotsDst, name);
     const st = statSync(p);
     if (st.isFile() && st.size > 262144) {
-      throw new Error("ASHFALL_HAND_SCREENSHOT_TOO_LARGE: " + name + " is " + st.size + " bytes (max 262144)");
+      throw new Error("HIGHWATER_HAND_SCREENSHOT_TOO_LARGE: " + name + " is " + st.size + " bytes (max 262144)");
     }
   }
 }
