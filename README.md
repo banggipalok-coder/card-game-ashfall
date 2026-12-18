@@ -9,6 +9,16 @@ Entry for the make.fun bounty
 **ASHFALL HAND — every card burns: play it before it ashes: 128 cards,
 32 battles, 6 bosses, 40 relics and events, 3 modes.**
 
+**How to play, in one paragraph:** ASHFALL HAND is a single-player card
+battler against AI opponents. The goal is to reduce the enemy's life total
+to 0 before your own reaches 0, climbing a 32-battle ladder across five
+regions (or surviving endless waves). The core mechanic is the burn law:
+every card in your hand carries a 3–5 turn fuse that burns down each turn —
+play cards for their effects (damage, healing, shields, draws, fuse tricks)
+while they are still fresh for a power bonus, or watch them ash out for +1
+Ember at the cost of 1 damage to you. Bosses manipulate the fuses
+themselves, so every turn is a race between your plan and the fire.
+
 ## The burn law
 
 One consequence law, visible on every card in every battle: **every card in
